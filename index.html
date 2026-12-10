@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebGIS PRODESOL — Cidade Dr. José Euclides (Sobral-CE)</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f4c81;
+      --primary-hover: #0a355c;
+      --accent: #0d9488;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b3954 0%, #0f4c81 60%, #15659c 100%);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(11, 57, 84, 0.18);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-privacy-active {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    .btn-privacy-active:hover {
+      background: #fde68a;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+
+    .upload-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .upload-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+    }
+
+    .file-pill {
+      background: var(--surface-alt);
+      border: 1px dashed #94a3b8;
+      padding: 6px 12px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .file-pill strong {
+      color: var(--text);
+    }
+
+    .badge-status {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+    }
+
+    /* Modos Temáticos (substitui duplicação de camadas no QGIS) */
+    .modes-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(15, 76, 129, 0.25);
+    }
+
+    /* Filtros */
+    .filters-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .filter-field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .filter-field select,
+    .filter-field input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .btn-reset {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: #e2e8f0;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+    }
+
+    .kpi-card.accent { border-left-color: var(--accent); }
+    .kpi-card.warn { border-left-color: var(--warn); }
+    .kpi-card.danger { border-left-color: var(--danger); }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Layout Principal: Mapa + Gráficos */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-alt);
+    }
+
+    .panel-header h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    #map {
+      width: 100%;
+      height: 540px;
+      z-index: 1;
+    }
+
+    .legend-box {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+    }
+
+    .legend-title {
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    .swatch-line {
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .charts-stack {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .chart-box h3 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 195px;
+    }
+
+    /* Tabela de Inspeção */
+    .table-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 340px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    tr:hover td {
+      background: #f1f5f9;
+      cursor: pointer;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .popup-table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.78rem;
+      margin-top: 6px;
+    }
+
+    .popup-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: normal;
+    }
+
+    .popup-table td:first-child {
+      font-weight: 700;
+      color: #334155;
+      width: 42%;
+    }
+
+    .privacy-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .privacy-banner.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>WebGIS PRODESOL — Cidade Dr. José Euclides</h1>
+      <p>Monitoramento de Esgotamento Sanitário, Inquérito Predial e Cadastro Social • SRC Nativo: SIRGAS 2000 / UTM 24S (EPSG:31984)</p>
+    </div>
+    <div class="header-actions">
+      <button id="btnPrivacyMode" class="btn btn-privacy-active" type="button" title="Alternar entre visão anonimizada para apresentação/portfólio e dados completos">
+        <span id="privacyIcon">🔒</span>
+        <span id="privacyLabel">Modo Apresentação / Anonimizado: ATIVO</span>
+      </button>
+      <button id="btnFitBounds" class="btn" type="button">🎯 Enquadrar Área</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <div id="privacyBanner" class="privacy-banner visible">
+      🔒 <strong>Modo Apresentação / Anonimizado ativo:</strong> CPFs, RGs, telefones, cônjuges e nomes de moradores estão mascarados para proteção de dados (LGPD). Os indicadores técnicos, pendências, condições sanitárias e metragens da rede permanecem reais.
+    </div>
+
+    <!-- Barra de Carregamento de Arquivos -->
+    <div class="upload-bar">
+      <div class="upload-group">
+        <label class="file-pill">
+          <strong>1. Lotes / Inquérito (.geojson):</strong>
+          <input type="file" id="inputInquerito" accept=".geojson,.json" />
+        </label>
+        <label class="file-pill">
+          <strong>2. Rede Coletora (.geojson):</strong>
+          <input type="file" id="inputRede" accept=".geojson,.json" />
+        </label>
+        <button id="btnLoadSample" class="btn-reset" type="button">Carregar Amostra Embutida</button>
+      </div>
+      <span id="datasetInfo" class="badge-status">Amostra demonstrativa carregada</span>
+    </div>
+
+    <!-- Alternância de Modos Temáticos (equivalente a trocar camadas/estilos no QGIS) -->
+    <div class="modes-bar" role="tablist" aria-label="Modos temáticos do mapa">
+      <button class="mode-tab active" data-mode="execucao" type="button">1. Execução de Ligações</button>
+      <button class="mode-tab" data-mode="pendencias" type="button">2. Pendências & Desnível</button>
+      <button class="mode-tab" data-mode="social" type="button">3. Cadastro Social & Esgoto</button>
+      <button class="mode-tab" data-mode="satisfacao" type="button">4. Pós-Obra / Satisfação</button>
+    </div>
+
+    <!-- Filtros Cruzados -->
+    <div class="filters-card">
+      <div class="filter-field">
+        <label for="filterBacia">Sub-bacia</label>
+        <select id="filterBacia"><option value="">Todas</option></select>
+      </div>
+      <div class="filter-field">
+        <label for="filterSetor">Setor</label>
+        <select id="filterSetor"><option value="">Todos</option></select>
+      </div>
+      <div class="filter-field">
+        <label for="filterRua">Logradouro (Rua / Tv.)</label>
+        <select id="filterRua"><option value="">Todos</option></select>
+      </div>
+      <div class="filter-field">
+        <label for="filterStatusLote">Acompanhamento / Pendência</label>
+        <select id="filterStatusLote"><option value="">Todos</option></select>
+      </div>
+      <div class="filter-field">
+        <label for="filterSupervisao">Supervisão (Rede)</label>
+        <select id="filterSupervisao"><option value="">Todas</option></select>
+      </div>
+      <div class="filter-field">
+        <label for="filterBusca">Busca (Nº Cad. / Imóvel)</label>
+        <input type="text" id="filterBusca" placeholder="Ex: 133, 297, Praça..." />
+      </div>
+      <div>
+        <button id="btnClearFilters" class="btn-reset" type="button" style="width:100%;">Limpar Filtros</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Imóveis / Feições Filtradas</div>
+        <div class="kpi-value" id="kpiTotalImoveis">0</div>
+        <div class="kpi-sub" id="kpiSubImoveis">Camada de inquérito</div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-label">Ligações Executadas</div>
+        <div class="kpi-value" id="kpiExecutadas">0</div>
+        <div class="kpi-sub" id="kpiPctExecutadas">0% do total filtrado</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Pendências / Desnível / Termo</div>
+        <div class="kpi-value" id="kpiPendencias">0</div>
+        <div class="kpi-sub" id="kpiSubPendencias">Requerem ação técnica ou social</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">Ausentes / Recusas / Terrenos</div>
+        <div class="kpi-value" id="kpiAusentes">0</div>
+        <div class="kpi-sub" id="kpiSubAusentes">Sem acesso ou sem edificação</div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-label">Rede Coletora (UTM 24S)</div>
+        <div class="kpi-value" id="kpiMetrosRede">0 m</div>
+        <div class="kpi-sub" id="kpiSubRede">0 trechos filtrados</div>
+      </div>
+    </div>
+
+    <!-- Mapa + Gráficos -->
+    <div class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 id="mapModeTitle">Mapa Temático — Execução de Ligações</h2>
+          <span id="mapCounter" class="pill-tag">0 lotes • 0 trechos</span>
+        </div>
+        <div id="map"></div>
+        <div class="legend-box">
+          <div class="legend-title" id="legendTitle">Legenda Ativa</div>
+          <div class="legend-items" id="legendItems"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Dashboards Dinâmicos</h2>
+          <span class="pill-tag">Atualização cruzada</span>
+        </div>
+        <div class="charts-stack">
+          <div class="chart-box">
+            <h3 id="chart1Title">Distribuição dos Imóveis</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart1"></canvas>
+            </div>
+          </div>
+          <div class="chart-box">
+            <h3 id="chart2Title">Rede Coletora por Status (metros calculados em EPSG:31984)</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart2"></canvas>
+            </div>
+          </div>
+          <div class="chart-box">
+            <h3 id="chart3Title">Indicador Complementar (Desnível / Condição Sanitária)</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart3"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabela de Detalhes -->
+    <div class="table-panel">
+      <div class="panel-header">
+        <h2>Tabela de Inspeção dos Imóveis Filtrados</h2>
+        <span id="tableCount" class="pill-tag">Exibindo 0 registros</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="tableHeadRow"></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bibliotecas via CDN: Proj4js (SIRGAS 2000 24S), Leaflet (Mapa), Chart.js (Gráficos) -->
+  <script src="https://unpkg.com/proj4@2.11.0/dist/proj4.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURAÇÃO DO SRC SIRGAS 2000 / UTM ZONA 24S (EPSG:31984)
+    // =========================================================================
+    const EPSG_31984 = "+proj=utm +zone=24 +south +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs";
+    proj4.defs("EPSG:31984", EPSG_31984);
+
+    function reprojectCoord(coord) {
+      if (!Array.isArray(coord) || coord.length < 2) return coord;
+      const x = Number(coord[0]);
+      const y = Number(coord[1]);
+      // Se já estiver em graus (WGS84), mantém; se estiver em metros UTM, converte para [lng, lat]
+      if (Math.abs(x) <= 180 && Math.abs(y) <= 90) {
+        return [x, y];
+      }
+      const [lng, lat] = proj4("EPSG:31984", "WGS84", [x, y]);
+      return [lng, lat];
+    }
+
+    function reprojectGeometry(geom) {
+      if (!geom || !geom.type || !geom.coordinates) return geom;
+      const mapCoords = (c) => {
+        if (typeof c[0] === "number") return reprojectCoord(c);
+        return c.map(mapCoords);
+      };
+      return {
+        ...geom,
+        coordinates: mapCoords(geom.coordinates)
+      };
+    }
+
+    // Cálculo de comprimento métrico direto em coordenadas projetadas EPSG:31984 (metros)
+    function calcUtmLineLengthMeters(geom) {
+      if (!geom || !geom.coordinates) return 0;
+      const dist2D = (a, b) => Math.hypot(Number(b[0]) - Number(a[0]), Number(b[1]) - Number(a[1]));
+      let total = 0;
+
+      if (geom.type === "LineString") {
+        for (let i = 1; i < geom.coordinates.length; i++) {
+          total += dist2D(geom.coordinates[i - 1], geom.coordinates[i]);
+        }
+      } else if (geom.type === "MultiLineString") {
+        for (const line of geom.coordinates) {
+          for (let i = 1; i < line.length; i++) {
+            total += dist2D(line[i - 1], line[i]);
+          }
+        }
+      }
+      return total;
+    }
+
+    // =========================================================================
+    // 2. AMOSTRA EMBUTIDA (BASEADA NA ESTRUTURA DO JOSÉ EUCLIDES)
+    // =========================================================================
+    const SAMPLE_INQUERITO = {
+      type: "FeatureCollection",
+      name: "INQUERITO_CIDADE_DR_JOSE_EUCLIDES",
+      crs: { type: "name", properties: { name: "urn:ogc:def:crs:EPSG::31984" } },
+      features: [
+        {
+          type: "Feature",
+          properties: {
+            ID: 1, ENDERECO: "RUA LUÍS SANTOS AQUINO", IMOVEL: "179", N_CADASTRO: 133,
+            CADASTRADO: "Mauro Sérgio Fernandes", BENEFICIO: "LIG. PREDIAL", TERMO: "NÃO NECESSITA",
+            DESNIVEL: "SEM DESNÍVEL", DRENAGEM_C: "NÃO", OBSERVACAO: "Esgoto para lateral (imóvel de esquina).",
+            QUANT_DE: null, RENDA: null, SITUACAO_I: "ALUGADA", USO_IMOV: "RESIDENCIAL",
+            DEST_DEJET: "REDE DE AFASTAMENTO", SETOR: "2", BAIRRO: "JOSÉ EUCLIDES",
+            CONTATO: "993659798", ACOMPANHAM: "Ligação predial executada", SUB_BACIA: "Bacia 01",
+            POS_PEND: "OK", SUPERVISAO: "CONSÓRCIO COMOL CERTARE", "1.": null, "8.": null
+          },
+          geometry: {
+            type: "MultiPolygon",
+            coordinates: [[[[347680.917921144, 9593754.370979901], [347677.1808961216, 9593749.886635406], [347671.162116868, 9593754.90238045], [347667.769603765, 9593757.72952863], [347671.519922107, 9593762.29278526], [347674.839264926, 9593759.49482926], [347680.917921144, 9593754.370979901]]]]
+          }
+        },
+        {
+          type: "Feature",
+          properties: {
+            ID: 1, ENDERECO: "RUA RAIMUNDO ALVES", IMOVEL: "366", N_CADASTRO: 224,
+            CADASTRADO: "MANOEL ROBERTO DE SOUSA", BENEFICIO: "LIG. PREDIAL", TERMO: "NÃO NECESSITA",
+            DESNIVEL: null, DRENAGEM_C: null, OBSERVACAO: "CASA FECHADA, ESTÁ EM REFORMA.",
+            RENDA: null, SITUACAO_I: "PRÓPRIA", USO_IMOV: "RESIDENCIAL",
+            DEST_DEJET: "OUTRO", SETOR: "2", BAIRRO: "JOSÉ EUCLIDES",
+            CONTATO: "(88)99359-5661", ACOMPANHAM: "Ligação predial executada", SUB_BACIA: "Bacia 01",
+            POS_PEND: "OK", SUPERVISAO: "CONSÓRCIO COMOL CERTARE", "1.": "3. REGULAR", "8.": "2. POUCO SATISFEITO"
+          },
+          geometry: {
+            type: "MultiPolygon",
+            coordinates: [[[[347579.944442524, 9593806.5609724], [347576.682753429, 9593802.71335962], [347564.816436679, 9593812.83318261], [347567.9466919023, 9593816.227666693], [347579.944442524, 9593806.5609724]]]]
+          }
+        },
+        {
+          type: "Feature",
+          properties: {
+            ID: 1, ENDERECO: "RUA RAIMUNDO ALVES", IMOVEL: "426", N_CADASTRO: 151,
+            CADASTRADO: "Beatriz Sousa de Mesquita", BENEFICIO: "LIG. INTRADOMICILIAR", TERMO: "COM DESNIVEL",
+            DESNIVEL: "SEM DESNÍVEL", DRENAGEM_C: "SIM", OBSERVACAO: "VERIFICADO GALERIA, NÃO FOI REALIZADO INTRA",
+            RENDA: "0 A 3 SALÁRIOS", SITUACAO_I: "PRÓPRIA", USO_IMOV: "RESIDENCIAL",
+            DEST_DEJET: "REDE DE AFASTAMENTO", SETOR: "2", BAIRRO: "JOSÉ EUCLIDES",
+            CONTATO: "992379160", ACOMPANHAM: "Ligação predial pendente", SUB_BACIA: "Bacia 01",
+            POS_PEND: "SOCIAL PRECISA PEGAR TERMO", SUPERVISAO: null, "1.": null, "8.": null
+          },
+          geometry: {
+            type: "MultiPolygon",
+            coordinates: [[[[347537.9371462077, 9593757.007564459], [347526.6959903204, 9593766.104788553], [347527.289920967, 9593766.76831076], [347530.893152679, 9593770.79373742], [347541.6966198594, 9593761.442382878], [347537.9371462077, 9593757.007564459]]]]
+          }
+        },
+        {
+          type: "Feature",
+          properties: {
+            ID: 1, ENDERECO: "RUA FCO ALFREDO CAVALCANTE", IMOVEL: "609", N_CADASTRO: 75,
+            CADASTRADO: "BRUNO LOPES DA SILVA", BENEFICIO: "LIG. INTRADOMICILIAR", TERMO: "COM DESNIVEL",
+            DESNIVEL: "COM DESNÍVEL", DRENAGEM_C: "NÃO", OBSERVACAO: "ESGOTO LIGADO PARA TRÁS DA RESIDÊNCIA.",
+            RENDA: "0 A 3 SALÁRIOS", SITUACAO_I: "ALUGADA", USO_IMOV: "RESIDENCIAL",
+            DEST_DEJET: "REDE DE AFASTAMENTO", SETOR: "6", BAIRRO: "JOSÉ EUCLIDES",
+            CONTATO: "994484182", ACOMPANHAM: "Imóvel com desnível", SUB_BACIA: "Bacia 03",
+            POS_PEND: "DESNIVEL", SUPERVISAO: "CONSÓRCIO MAGNA E BECK", "1.": null, "8.": null
+          },
+          geometry: {
+            type: "MultiPolygon",
+            coordinates: [[[[347379.7977071217, 9593262.61747131], [347375.2098441337, 9593266.215154931], [347367.0992569521, 9593272.118096696], [347368.914617815, 9593274.42267621], [347374.196244311, 9593270.92247629], [347381.644301149, 9593264.85784647], [347379.7977071217, 9593262.61747131]]]]
+          }
+        },
+        {
+          type: "Feature",
+          properties: {
+            ID: 1, ENDERECO: "RUA PEDRO MIGUEL BERNARDO", IMOVEL: "56", N_CADASTRO: null,
+            CADASTRADO: null, BENEFICIO: "AUSENTE", TERMO: null,
+            DESNIVEL: "COM DESNÍVEL", DRENAGEM_C: null, OBSERVACAO: null,
+            RENDA: null, SITUACAO_I: null, USO_IMOV: null,
+            DEST_DEJET: null, SETOR: "3", BAIRRO: "JOSÉ EUCLIDES",
+            CONTATO: null, ACOMPANHAM: null, SUB_BACIA: "Bacia 02",
+            POS_PEND: "AUSENTE/RECUSA", SUPERVISAO: null, "1.": null, "8.": null
+          },
+          geometry: {
+            type: "MultiPolygon",
+            coordinates: [[[[347847.49302497, 9593530.14611575], [347860.23674803, 9593523.05541906], [347858.502886518, 9593519.61034983], [347844.234957985, 9593527.69258873], [347847.49302497, 9593530.14611575]]]]
+          }
+        }
+      ]
+    };
+
+    const SAMPLE_REDE = {
+      type: "FeatureCollection",
+      name: "SES_JOSE_EUCLIDES_MARCO_2024",
+      crs: { type: "name", properties: { name: "urn:ogc:def:crs:EPSG::31984" } },
+      features: [
+        {
+          type: "Feature",
+          properties: { SEMANAL: null, STATUS: "(Rede de esgoto executada e pavimentada (Asfalto))", SUPERVISAO: "CONSÓRCIO MAGNA E BECK" },
+          geometry: { type: "MultiLineString", coordinates: [[[347555.3176902357, 9593698.839502325], [347596.70625978126, 9593750.202283751], [347636.6275000004, 9593797.948999999]]] }
+        },
+        {
+          type: "Feature",
+          properties: { SEMANAL: null, STATUS: "(Rede de esgoto executada e pavimentada (Piso Intertravado))", SUPERVISAO: "CONSÓRCIO MAGNA E BECK" },
+          geometry: { type: "MultiLineString", coordinates: [[[347217.5241280259, 9593434.652071029], [347237.23997289024, 9593409.766618596], [347210.023705668, 9593369.67734888]]] }
+        },
+        {
+          type: "Feature",
+          properties: { SEMANAL: null, STATUS: "(Rede de esgoto à executar)", SUPERVISAO: "CONSÓRCIO MAGNA E BECK" },
+          geometry: { type: "MultiLineString", coordinates: [[[347061.99660563376, 9593850.977117356], [347106.38969767047, 9593896.238389956], [347145.39639149985, 9593933.269188937]]] }
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 3. ESTADO DA APLICAÇÃO
+    // =========================================================================
+    let state = {
+      rawInquerito: SAMPLE_INQUERITO,
+      rawRede: SAMPLE_REDE,
+      inqueritoFeatures: [],
+      redeFeatures: [],
+      currentMode: "execucao",
+      privacyMode: true, // Inicia ativo por segurança para apresentação/portfólio
+      filters: {
+        bacia: "",
+        setor: "",
+        rua: "",
+        statusLote: "",
+        supervisao: "",
+        busca: ""
+      }
+    };
+
+    // Campos sensíveis que devem ser ocultados/mascarados no Modo Apresentação
+    const SENSITIVE_KEYS = new Set([
+      "RG_CADAST", "CPF_CADAST", "CONJUGUE", "RG_CONJUG", "CPF_CONJUG",
+      "CPF_PS", "CONTATO"
+    ]);
+
+    function maskName(name) {
+      if (!name || typeof name !== "string") return "—";
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2) + "***";
+      return `${parts[0]} ${parts[parts.length - 1][0]}.`;
+    }
+
+    function getDisplayValue(key, val) {
+      if (val === null || val === undefined || String(val).trim() === "") return "Não informado";
+      if (!state.privacyMode) return String(val);
+
+      if (SENSITIVE_KEYS.has(key)) return "🔒 Oculto (LGPD)";
+      if (key === "CADASTRADO" || key === "NOME") return maskName(String(val));
+      if (key === "OBSERVACAO") {
+        // Remove possíveis números de telefone/CPF em observações no modo apresentação
+        return String(val)
+          .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "[CPF oculto]")
+          .replace(/(\(?\d{2}\)?\s*)?\d{4,5}-?\d{4}/g, "[Contato oculto]");
+      }
+      return String(val);
+    }
+
+    // =========================================================================
+    // 4. PREPARAÇÃO DAS CAMADAS (REPROJEÇÃO + MÉTRICA EM METROS)
+    // =========================================================================
+    function buildProcessedData() {
+      state.inqueritoFeatures = (state.rawInquerito.features || []).map((f, idx) => {
+        const props = f.properties || {};
+        return {
+          _uid: idx,
+          props,
+          leafletGeom: reprojectGeometry(f.geometry)
+        };
+      });
+
+      state.redeFeatures = (state.rawRede.features || []).map((f, idx) => {
+        const props = f.properties || {};
+        const lengthMeters = calcUtmLineLengthMeters(f.geometry);
+        return {
+          _uid: idx,
+          props,
+          lengthMeters,
+          leafletGeom: reprojectGeometry(f.geometry)
+        };
+      });
+
+      populateFilters();
+      renderAll();
+      fitMapToData();
+    }
+
+    // =========================================================================
+    // 5. MAPA LEAFLET + GRÁFICOS CHART.JS
+    // =========================================================================
+    const map = L.map("map", { zoomControl: true }).setView([-3.68, -40.35], 15);
+
+    const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 20,
+      attribution: "&copy; OpenStreetMap"
+    });
+
+    const satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 20,
+      attribution: "Tiles &copy; Esri"
+    });
+
+    osmLayer.addTo(map);
+    L.control.layers({ "Ruas (OSM)": osmLayer, "Satélite (Esri)": satLayer }, null, { position: "topright" }).addTo(map);
+
+    const inqueritoLayerGroup = L.geoJSON(null, {
+      onEachFeature: (feature, layer) => {
+        layer.on("click", () => {
+          layer.bindPopup(buildPopupHtml(feature.properties), { maxWidth: 340 }).openPopup();
+        });
+      }
+    }).addTo(map);
+
+    const redeLayerGroup = L.geoJSON(null, {
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties || {};
+        const m = (p._lengthMeters || 0).toFixed(1);
+        layer.bindPopup(`
+          <strong>Trecho de Rede Coletora</strong>
+          <table class="popup-table">
+            <tr><td>Status</td><td>${p.STATUS || "Não informado"}</td></tr>
+            <tr><td>Supervisão</td><td>${p.SUPERVISAO || "Não informado"}</td></tr>
+            <tr><td>Etapa / Semanal</td><td>${p.SEMANAL || "—"}</td></tr>
+            <tr><td>Extensão (UTM 24S)</td><td><strong>${m} m</strong></td></tr>
+          </table>
+        `);
+      }
+    }).addTo(map);
+
+    let chart1, chart2, chart3;
+
+    function initCharts() {
+      const commonOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      };
+
+      chart1 = new Chart(document.getElementById("chart1"), {
+        type: "bar",
+        data: { labels: [], datasets: [{ data: [], backgroundColor: "#0f4c81", borderRadius: 6 }] },
+        options: { ...commonOpts, indexAxis: "y" }
+      });
+
+      chart2 = new Chart(document.getElementById("chart2"), {
+        type: "bar",
+        data: { labels: [], datasets: [{ data: [], backgroundColor: "#0d9488", borderRadius: 6 }] },
+        options: { ...commonOpts, indexAxis: "y" }
+      });
+
+      chart3 = new Chart(document.getElementById("chart3"), {
+        type: "doughnut",
+        data: {
+          labels: [],
+          datasets: [{ data: [], backgroundColor: ["#0284c7", "#f59e0b", "#ef4444", "#10b981", "#64748b"] }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    initCharts();
+
+    // =========================================================================
+    // 6. REGRAS DE SIMBOLOGIA POR MODO TEMÁTICO
+    // =========================================================================
+    const MODE_CONFIG = {
+      execucao: {
+        title: "Mapa Temático — Execução de Ligações",
+        chart1Title: "Imóveis por Acompanhamento da Execução",
+        chart3Title: "Tipo de Benefício Previsto / Cadastrado",
+        getKey: (p) => p.ACOMPANHAM || p.BENEFICIO || "Sem informação",
+        palette: {
+          "Ligação predial executada": "#16a34a",
+          "Ligação intradomiciliar executada": "#0d9488",
+          "Ligação predial pendente": "#f59e0b",
+          "Ligação intradomiciliar pendente": "#eab308",
+          "Ligação pendente - imóvel fechado": "#f97316",
+          "Imóvel com desnível": "#7c3aed",
+          "Recusa ligação intradomiciliar": "#dc2626"
+        }
+      },
+      pendencias: {
+        title: "Mapa Temático — Pendências, Termos e Desnível",
+        chart1Title: "Situação de Pendência (POS_PEND)",
+        chart3Title: "Condição de Desnível do Imóvel (DESNIVEL)",
+        getKey: (p) => p.POS_PEND || "Sem pendência informada",
+        getChart3Key: (p) => p.DESNIVEL || "Não informado",
+        palette: {
+          "OK": "#16a34a",
+          "DOCUMENTACAO OK": "#22c55e",
+          "SOCIAL PRECISA PEGAR TERMO": "#eab308",
+          "POSSIVEL PENDENCIA DE TERMO DE ADESAO": "#f59e0b",
+          "DESNIVEL": "#7c3aed",
+          "RECUSA INTRA POS EXECUCAO": "#dc2626",
+          "AUSENTE/RECUSA": "#ef4444",
+          "TERRENO": "#64748b",
+          "FRENTE DE SERVICO": "#0284c7",
+          "POSSIVEL FRENTE DE SERVICO": "#38bdf8",
+          "IMOVEL FECHADO VERIFICADO CONSTRUTORA": "#f97316"
+        }
+      },
+      social: {
+        title: "Mapa Temático — Cadastro Social & Destino de Dejetos",
+        chart1Title: "Destino de Dejetos (DEST_DEJET)",
+        chart3Title: "Situação do Imóvel (SITUACAO_I)",
+        getKey: (p) => p.DEST_DEJET || p.USO_IMOV || "Não informado",
+        getChart3Key: (p) => p.SITUACAO_I || "Não informado",
+        palette: {
+          "REDE DE AFASTAMENTO": "#0284c7",
+          "FOSSA SÉPTICA": "#f59e0b",
+          "OUTRO": "#dc2626"
+        }
+      },
+      satisfacao: {
+        title: "Mapa Temático — Pesquisa Pós-Obra e Satisfação",
+        chart1Title: "Satisfação Geral do Morador (Campo 8.)",
+        chart3Title: "Avaliação Geral do Serviço (Campo 1.)",
+        getKey: (p) => p["8."] || "Não avaliado / Sem entrevista",
+        getChart3Key: (p) => p["1."] || "Não avaliado",
+        palette: {
+          "1. SATISFEITO": "#16a34a",
+          "2. POUCO SATISFEITO": "#f59e0b",
+          "3. INSATISFEITO": "#dc2626"
+        }
+      }
+    };
+
+    const FALLBACK_COLORS = ["#2563eb", "#0891b2", "#9333ea", "#db2777", "#65a30d", "#475569"];
+
+    function colorForLabel(label, palette, idx = 0) {
+      if (palette && palette[label]) return palette[label];
+      return FALLBACK_COLORS[idx % FALLBACK_COLORS.length];
+    }
+
+    function colorForRede(statusText) {
+      const s = String(statusText || "").toLowerCase();
+      if (s.includes("divisor")) return "#111827";
+      if (s.includes("à executar") || s.includes("a executar")) return "#ef4444";
+      if (s.includes("recalque")) return "#f59e0b";
+      if (s.includes("existente")) return "#6366f1";
+      if (s.includes("asfalto")) return "#0f172a";
+      if (s.includes("intertravado")) return "#0d9488";
+      if (s.includes("paralelepípedo")) return "#0284c7";
+      if (s.includes("executada")) return "#16a34a";
+      return "#64748b";
+    }
+
+    function buildPopupHtml(props) {
+      const rows = [
+        ["Nº Cadastro", props.N_CADASTRO ?? "—"],
+        ["Cadastrado", getDisplayValue("CADASTRADO", props.CADASTRADO)],
+        ["Endereço", `${props.ENDERECO || "—"}, ${props.IMOVEL || "S/N"}`],
+        ["Sub-bacia / Setor", `${props.SUB_BACIA || "—"} • Setor ${props.SETOR || "—"}`],
+        ["Acompanhamento", props.ACOMPANHAM || "—"],
+        ["Pendência (POS_PEND)", props.POS_PEND || "—"],
+        ["Benefício / Termo", `${props.BENEFICIO || "—"} / ${props.TERMO || "—"}`],
+        ["Desnível / Drenagem", `${props.DESNIVEL || "—"} / ${props.DRENAGEM_C || "—"}`],
+        ["Destino Dejetos", props.DEST_DEJET || "—"],
+        ["Satisfação (8.)", props["8."] || "—"],
+        ["Contato", getDisplayValue("CONTATO", props.CONTATO)],
+        ["Observação", getDisplayValue("OBSERVACAO", props.OBSERVACAO)]
+      ];
+      return `
+        <div style="font-weight:700;font-size:0.86rem;color:#0f4c81;">
+          ${props.BAIRRO || "José Euclides"} — Cad. ${props.N_CADASTRO || "S/C"}
+        </div>
+        <table class="popup-table">
+          ${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}
+        </table>
+      `;
+    }
+
+    // =========================================================================
+    // 7. FILTRAGEM E RENDERIZAÇÃO
+    // =========================================================================
+    function populateFilters() {
+      const uniqueSorted = (arr, fn) => {
+        const set = new Set();
+        arr.forEach((item) => {
+          const v = fn(item);
+          if (v !== null && v !== undefined && String(v).trim() !== "") set.add(String(v).trim());
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b, "pt-BR"));
+      };
+
+      const fillSelect = (id, values) => {
+        const el = document.getElementById(id);
+        const current = el.value;
+        el.innerHTML = `<option value="">Todos</option>` + values.map((v) => `<option value="${v}">${v}</option>`).join("");
+        if (values.includes(current)) el.value = current;
+      };
+
+      fillSelect("filterBacia", uniqueSorted(state.inqueritoFeatures, (f) => f.props.SUB_BACIA));
+      fillSelect("filterSetor", uniqueSorted(state.inqueritoFeatures, (f) => f.props.SETOR));
+      fillSelect("filterRua", uniqueSorted(state.inqueritoFeatures, (f) => f.props.ENDERECO));
+      fillSelect("filterStatusLote", uniqueSorted(state.inqueritoFeatures, (f) => f.props.POS_PEND || f.props.ACOMPANHAM));
+      fillSelect("filterSupervisao", uniqueSorted(state.redeFeatures, (f) => f.props.SUPERVISAO));
+    }
+
+    function getFilteredData() {
+      const { bacia, setor, rua, statusLote, supervisao, busca } = state.filters;
+      const q = busca.trim().toLowerCase();
+
+      const lotes = state.inqueritoFeatures.filter((item) => {
+        const p = item.props;
+        if (bacia && String(p.SUB_BACIA || "").trim() !== bacia) return false;
+        if (setor && String(p.SETOR || "").trim() !== setor) return false;
+        if (rua && String(p.ENDERECO || "").trim() !== rua) return false;
+        if (statusLote && String(p.POS_PEND || p.ACOMPANHAM || "").trim() !== statusLote) return false;
+        if (q) {
+          const hay = `${p.N_CADASTRO || ""} ${p.IMOVEL || ""} ${p.ENDERECO || ""} ${p.CADASTRADO || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const trechos = state.redeFeatures.filter((item) => {
+        const p = item.props;
+        if (supervisao && String(p.SUPERVISAO || "").trim() !== supervisao) return false;
+        return true;
+      });
+
+      return { lotes, trechos };
+    }
+
+    function countBy(items, fn) {
+      const mapCount = new Map();
+      items.forEach((it) => {
+        const k = String(fn(it) || "Não informado").trim() || "Não informado";
+        mapCount.set(k, (mapCount.get(k) || 0) + 1);
+      });
+      return Array.from(mapCount.entries()).sort((a, b) => b[1] - a[1]);
+    }
+
+    function sumMetersByStatus(trechos) {
+      const mapMeters = new Map();
+      trechos.forEach((it) => {
+        const k = String(it.props.STATUS || "Não informado").trim() || "Não informado";
+        mapMeters.set(k, (mapMeters.get(k) || 0) + it.lengthMeters);
+      });
+      return Array.from(mapMeters.entries()).sort((a, b) => b[1] - a[1]);
+    }
+
+    function renderAll() {
+      const { lotes, trechos } = getFilteredData();
+      const modeCfg = MODE_CONFIG[state.currentMode];
+
+      document.getElementById("mapModeTitle").textContent = modeCfg.title;
+      document.getElementById("chart1Title").textContent = modeCfg.chart1Title;
+      document.getElementById("chart3Title").textContent = modeCfg.chart3Title;
+      document.getElementById("mapCounter").textContent = `${lotes.length} lotes • ${trechos.length} trechos`;
+
+      // KPIs
+      const totalLotes = lotes.length;
+      const executadas = lotes.filter((l) => String(l.props.ACOMPANHAM || "").toLowerCase().includes("executada")).length;
+      const pendencias = lotes.filter((l) => {
+        const pp = String(l.props.POS_PEND || "").toUpperCase();
+        const ac = String(l.props.ACOMPANHAM || "").toLowerCase();
+        return pp.includes("TERMO") || pp.includes("DESNIVEL") || pp.includes("DOCUMENTACAO") || ac.includes("pendente") || ac.includes("desnível");
+      }).length;
+      const ausentes = lotes.filter((l) => {
+        const pp = String(l.props.POS_PEND || "").toUpperCase();
+        const ben = String(l.props.BENEFICIO || "").toUpperCase();
+        return pp.includes("AUSENTE") || pp.includes("RECUSA") || pp.includes("TERRENO") || ben.includes("AUSENTE") || ben.includes("FECHADA") || ben.includes("TERRENO");
+      }).length;
+
+      const totalMeters = trechos.reduce((acc, t) => acc + t.lengthMeters, 0);
+
+      document.getElementById("kpiTotalImoveis").textContent = totalLotes;
+      document.getElementById("kpiExecutadas").textContent = executadas;
+      document.getElementById("kpiPctExecutadas").textContent = totalLotes > 0 ? `${((executadas / totalLotes) * 100).toFixed(1)}% do total filtrado` : "0%";
+      document.getElementById("kpiPendencias").textContent = pendencias;
+      document.getElementById("kpiAusentes").textContent = ausentes;
+      document.getElementById("kpiMetrosRede").textContent = `${totalMeters.toFixed(1)} m`;
+      document.getElementById("kpiSubRede").textContent = `${trechos.length} trechos filtrados`;
+
+      // Mapa Lotes
+      inqueritoLayerGroup.clearLayers();
+      const allKeys = countBy(lotes, (l) => modeCfg.getKey(l.props));
+      const keyColorMap = new Map();
+      allKeys.forEach(([k], i) => keyColorMap.set(k, colorForLabel(k, modeCfg.palette, i)));
+
+      const loteGeoJson = {
+        type: "FeatureCollection",
+        features: lotes.map((l) => ({
+          type: "Feature",
+          properties: l.props,
+          geometry: l.leafletGeom
+        }))
+      };
+
+      inqueritoLayerGroup.addData(loteGeoJson);
+      inqueritoLayerGroup.setStyle((feature) => {
+        const k = String(modeCfg.getKey(feature.properties || {}) || "Não informado").trim();
+        const fill = keyColorMap.get(k) || "#3b82f6";
+        return {
+          color: "#1e293b",
+          weight: 1.2,
+          fillColor: fill,
+          fillOpacity: 0.72
+        };
+      });
+
+      // Mapa Rede
+      redeLayerGroup.clearLayers();
+      const redeGeoJson = {
+        type: "FeatureCollection",
+        features: trechos.map((t) => ({
+          type: "Feature",
+          properties: { ...t.props, _lengthMeters: t.lengthMeters },
+          geometry: t.leafletGeom
+        }))
+      };
+      redeLayerGroup.addData(redeGeoJson);
+      redeLayerGroup.setStyle((feature) => ({
+        color: colorForRede(feature.properties?.STATUS),
+        weight: String(feature.properties?.STATUS || "").toLowerCase().includes("divisor") ? 2.5 : 4,
+        dashArray: String(feature.properties?.STATUS || "").toLowerCase().includes("executar") ? "6,6" : null,
+        opacity: 0.92
+      }));
+
+      // Legenda
+      renderLegend(allKeys, keyColorMap, trechos);
+
+      // Gráficos
+      updateCharts(lotes, trechos, modeCfg, allKeys, keyColorMap);
+
+      // Tabela
+      renderTable(lotes);
+    }
+
+    function renderLegend(allKeys, keyColorMap, trechos) {
+      const legendEl = document.getElementById("legendItems");
+      const loteHtml = allKeys.map(([label, cnt]) => {
+        const c = keyColorMap.get(label);
+        return `<span class="legend-item"><span class="swatch" style="background:${c}"></span>${label} (${cnt})</span>`;
+      });
+
+      const redeStatuses = Array.from(new Set(trechos.map((t) => t.props.STATUS || "Não informado")));
+      const redeHtml = redeStatuses.slice(0, 5).map((st) => {
+        const c = colorForRede(st);
+        return `<span class="legend-item"><span class="swatch-line" style="background:${c}"></span>${st}</span>`;
+      });
+
+      legendEl.innerHTML = [...loteHtml, ...redeHtml].join("");
+    }
+
+    function updateCharts(lotes, trechos, modeCfg, allKeys, keyColorMap) {
+      // Gráfico 1: Tema selecionado nos lotes
+      chart1.data.labels = allKeys.slice(0, 8).map(([k]) => k);
+      chart1.data.datasets[0].data = allKeys.slice(0, 8).map(([, v]) => v);
+      chart1.data.datasets[0].backgroundColor = allKeys.slice(0, 8).map(([k]) => keyColorMap.get(k));
+      chart1.update();
+
+      // Gráfico 2: Metros de rede por status
+      const metersBySt = sumMetersByStatus(trechos).slice(0, 7);
+      chart2.data.labels = metersBySt.map(([k]) => k.replace(/^\(|\)$/g, ""));
+      chart2.data.datasets[0].data = metersBySt.map(([, v]) => Number(v.toFixed(1)));
+      chart2.data.datasets[0].backgroundColor = metersBySt.map(([k]) => colorForRede(k));
+      chart2.update();
+
+      // Gráfico 3: Indicador complementar do modo
+      const c3Fn = modeCfg.getChart3Key || ((p) => p.DESNIVEL || "Não informado");
+      const c3Data = countBy(lotes, (l) => c3Fn(l.props)).slice(0, 6);
+      chart3.data.labels = c3Data.map(([k]) => k);
+      chart3.data.datasets[0].data = c3Data.map(([, v]) => v);
+      chart3.update();
+    }
+
+    function renderTable(lotes) {
+      const headRow = document.getElementById("tableHeadRow");
+      const tbody = document.getElementById("tableBody");
+      document.getElementById("tableCount").textContent = `Exibindo ${lotes.length} registros`;
+
+      const cols = [
+        "N_CADASTRO", "CADASTRADO", "ENDERECO", "IMOVEL", "SUB_BACIA",
+        "SETOR", "ACOMPANHAM", "POS_PEND", "DESNIVEL", "DEST_DEJET", "CONTATO"
+      ];
+
+      headRow.innerHTML = cols.map((c) => `<th>${c}</th>`).join("");
+      tbody.innerHTML = lotes.map((l) => {
+        const p = l.props;
+        return `
+          <tr data-uid="${l._uid}">
+            ${cols.map((c) => `<td>${getDisplayValue(c, p[c])}</td>`).join("")}
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const uid = Number(tr.getAttribute("data-uid"));
+          const target = state.inqueritoFeatures.find((x) => x._uid === uid);
+          if (!target) return;
+          const tempLayer = L.geoJSON(target.leafletGeom);
+          const bounds = tempLayer.getBounds();
+          if (bounds.isValid()) {
+            map.fitBounds(bounds, { maxZoom: 19, padding: [40, 40] });
+            L.popup({ maxWidth: 340 })
+              .setLatLng(bounds.getCenter())
+              .setContent(buildPopupHtml(target.props))
+              .openOn(map);
+          }
+        });
+      });
+    }
+
+    function fitMapToData() {
+      const group = L.featureGroup([inqueritoLayerGroup, redeLayerGroup]);
+      if (group.getLayers().length > 0 && group.getBounds().isValid()) {
+        map.fitBounds(group.getBounds(), { padding: [24, 24] });
+      }
+    }
+
+    // =========================================================================
+    // 8. EVENTOS DA INTERFACE
+    // =========================================================================
+    document.getElementById("btnPrivacyMode").addEventListener("click", () => {
+      state.privacyMode = !state.privacyMode;
+      const btn = document.getElementById("btnPrivacyMode");
+      const icon = document.getElementById("privacyIcon");
+      const label = document.getElementById("privacyLabel");
+      const banner = document.getElementById("privacyBanner");
+
+      if (state.privacyMode) {
+        btn.classList.add("btn-privacy-active");
+        icon.textContent = "🔒";
+        label.textContent = "Modo Apresentação / Anonimizado: ATIVO";
+        banner.classList.add("visible");
+      } else {
+        btn.classList.remove("btn-privacy-active");
+        icon.textContent = "🔓";
+        label.textContent = "Modo Apresentação / Anonimizado: DESATIVADO";
+        banner.classList.remove("visible");
+      }
+      renderAll();
+    });
+
+    document.querySelectorAll(".mode-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".mode-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        state.currentMode = tab.dataset.mode;
+        renderAll();
+      });
+    });
+
+    ["filterBacia", "filterSetor", "filterRua", "filterStatusLote", "filterSupervisao"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        const keyMap = {
+          filterBacia: "bacia",
+          filterSetor: "setor",
+          filterRua: "rua",
+          filterStatusLote: "statusLote",
+          filterSupervisao: "supervisao"
+        };
+        state.filters[keyMap[id]] = e.target.value;
+        renderAll();
+      });
+    });
+
+    document.getElementById("filterBusca").addEventListener("input", (e) => {
+      state.filters.busca = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById("btnClearFilters").addEventListener("click", () => {
+      state.filters = { bacia: "", setor: "", rua: "", statusLote: "", supervisao: "", busca: "" };
+      ["filterBacia", "filterSetor", "filterRua", "filterStatusLote", "filterSupervisao"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("filterBusca").value = "";
+      renderAll();
+    });
+
+    document.getElementById("btnFitBounds").addEventListener("click", fitMapToData);
+    document.getElementById("btnLoadSample").addEventListener("click", () => {
+      state.rawInquerito = SAMPLE_INQUERITO;
+      state.rawRede = SAMPLE_REDE;
+      document.getElementById("datasetInfo").textContent = "Amostra demonstrativa carregada";
+      buildProcessedData();
+    });
+
+    function readGeoJsonFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          callback(parsed);
+        } catch (err) {
+          alert("Não foi possível ler o arquivo GeoJSON: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById("inputInquerito").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      readGeoJsonFile(file, (json) => {
+        state.rawInquerito = json;
+        document.getElementById("datasetInfo").textContent = `Lotes: ${file.name}`;
+        buildProcessedData();
+      });
+    });
+
+    document.getElementById("inputRede").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      readGeoJsonFile(file, (json) => {
+        state.rawRede = json;
+        document.getElementById("datasetInfo").textContent = `Rede: ${file.name}`;
+        buildProcessedData();
+      });
+    });
+
+    // Inicializa com a amostra embutida
+    buildProcessedData();
+  </script>
+</body>
+</html>
