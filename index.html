@@ -26,7 +26,6 @@
       --amber-600: #d97706;
       --amber-100: #fef3c7;
       --rose-600: #e11d48;
-      --rose-100: #ffe4e6;
       --slate-50: #f8fafc;
       --slate-100: #f1f5f9;
       --slate-200: #e2e8f0;
@@ -36,7 +35,6 @@
       --slate-900: #0f172a;
       --surface: #ffffff;
       --radius-md: 10px;
-      --radius-lg: 14px;
       --shadow-card: 0 1px 3px rgba(6, 17, 31, 0.05), 0 4px 12px rgba(6, 17, 31, 0.04);
       --shadow-float: 0 12px 30px rgba(6, 17, 31, 0.16);
     }
@@ -67,11 +65,7 @@
       z-index: 35;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .brand-mark {
       width: 36px;
@@ -107,11 +101,7 @@
       border-radius: 999px;
     }
 
-    .brand-context {
-      font-size: 0.74rem;
-      color: #94a3b8;
-      margin-top: 1px;
-    }
+    .brand-context { font-size: 0.74rem; color: #94a3b8; margin-top: 1px; }
 
     .profile-switch {
       background: rgba(6, 17, 31, 0.7);
@@ -138,20 +128,14 @@
     .profile-btn.active-presentation {
       background: linear-gradient(135deg, var(--teal-600), var(--sky-600));
       color: #fff;
-      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.35);
     }
 
     .profile-btn.active-fiscal {
       background: var(--amber-600);
       color: #fff;
-      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
     }
 
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
 
     .btn-ghost {
       background: rgba(255, 255, 255, 0.07);
@@ -166,10 +150,8 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: 0.15s;
     }
     .btn-ghost:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
-
     .btn-ghost.lgpd-on {
       background: rgba(245, 158, 11, 0.18);
       border-color: rgba(251, 191, 36, 0.45);
@@ -279,11 +261,7 @@
       cursor: pointer;
     }
 
-    .layer-note {
-      font-size: 0.72rem;
-      color: var(--slate-700);
-      line-height: 1.4;
-    }
+    .layer-note { font-size: 0.72rem; color: var(--slate-700); line-height: 1.4; }
 
     .check-tile {
       display: flex;
@@ -299,11 +277,7 @@
       cursor: pointer;
     }
 
-    .filters-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .filters-stack { display: flex; flex-direction: column; gap: 8px; }
 
     .f-item label {
       display: block;
@@ -342,14 +316,30 @@
       position: relative;
       height: 100%;
       width: 100%;
-      background: #cbd5e1;
+      background: #1e293b;
     }
 
     #map {
       height: 100%;
       width: 100%;
       z-index: 1;
+      background: #1e293b;
     }
+
+    /* Rótulo dinâmico dos nomes das ruas que acompanha zoom e deslocamento */
+    .street-label-tooltip {
+      background: rgba(15, 23, 42, 0.84) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+      border-radius: 5px !important;
+      padding: 2px 6px !important;
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      font-size: 0.68rem !important;
+      font-weight: 700 !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+      pointer-events: none;
+    }
+    .street-label-tooltip::before { display: none !important; }
 
     .empty-backdrop {
       position: absolute;
@@ -374,18 +364,8 @@
       text-align: center;
     }
 
-    .upload-card h2 {
-      font-size: 1.24rem;
-      font-weight: 800;
-      color: var(--navy-950);
-      margin-bottom: 8px;
-    }
-
-    .upload-card p {
-      font-size: 0.85rem;
-      color: var(--slate-500);
-      margin-bottom: 20px;
-    }
+    .upload-card h2 { font-size: 1.24rem; font-weight: 800; color: var(--navy-950); margin-bottom: 8px; }
+    .upload-card p { font-size: 0.85rem; color: var(--slate-500); margin-bottom: 20px; }
 
     .drop-pair {
       display: grid;
@@ -404,12 +384,8 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      transition: 0.15s;
     }
-    .drop-zone:hover {
-      border-color: var(--sky-600);
-      background: var(--sky-100);
-    }
+    .drop-zone:hover { border-color: var(--sky-600); background: var(--sky-100); }
     .drop-zone strong { font-size: 0.84rem; color: var(--slate-900); }
     .drop-zone span { font-size: 0.72rem; color: var(--slate-500); }
     .drop-zone input { display: none; }
@@ -464,12 +440,7 @@
     }
     .legend-entry:hover { background: var(--slate-100); }
 
-    .legend-label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
+    .legend-label { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .legend-label span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .swatch-box {
@@ -515,11 +486,7 @@
       border: 1px solid #fde68a;
     }
 
-    .kpi-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
+    .kpi-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 
     .kpi-box {
       background: var(--slate-50);
@@ -532,10 +499,7 @@
       background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
       border-color: #99f6e4;
     }
-    .kpi-box.alert {
-      background: #fffbeb;
-      border-color: #fde68a;
-    }
+    .kpi-box.alert { background: #fffbeb; border-color: #fde68a; }
 
     .kpi-k { font-size: 0.67rem; font-weight: 800; text-transform: uppercase; color: var(--slate-500); }
     .kpi-v { font-family: 'JetBrains Mono', monospace; font-size: 1.3rem; font-weight: 700; color: var(--slate-900); margin: 2px 0; }
@@ -564,19 +528,11 @@
       gap: 6px;
     }
 
-    .card-panel-sub {
-      font-size: 0.71rem;
-      color: var(--slate-500);
-    }
-
+    .card-panel-sub { font-size: 0.71rem; color: var(--slate-500); }
     .chart-box-main { position: relative; height: 225px; }
     .chart-box-rede { position: relative; height: 155px; }
 
-    .audit-panel {
-      display: none;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .audit-panel { display: none; flex-direction: column; gap: 7px; }
     .audit-panel.visible { display: flex; }
 
     .audit-item {
@@ -726,6 +682,11 @@
         <label class="check-tile" style="margin-top:8px;">
           <span>Mostrar Rede Coletora no mapa</span>
           <input type="checkbox" id="chkRedeMap" checked />
+        </label>
+
+        <label class="check-tile" style="margin-top:6px;">
+          <span>Nomes das ruas no zoom (ENDERECO)</span>
+          <input type="checkbox" id="chkStreetLabels" checked />
         </label>
       </div>
 
@@ -1013,6 +974,7 @@
       quickFilterVal: "",
       auditFilterKey: "",
       showRede: true,
+      showStreetLabels: true,
       includeDivisor: false,
       lgpd: true,
       filters: {
@@ -1107,18 +1069,39 @@
       maxNativeZoom: 19,
       maxZoom: 21,
       attribution: "&copy; OpenStreetMap"
-    }).addTo(map);
+    });
 
+    // Camada de satélite com fallback de blocos para evitar aviso "Map data not yet available" ao dar zoom
     const satBase = L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
       {
-        maxNativeZoom: 18,
+        maxNativeZoom: 20,
         maxZoom: 21,
-        attribution: "Tiles &copy; Esri"
+        attribution: "Satélite"
       }
-    );
+    ).addTo(map);
 
-    L.control.layers({ "Mapa Urbano": osmBase, "Satélite (Esri)": satBase }, null, { position: "topright" }).addTo(map);
+    const labelsOverlay = L.tileLayer(
+      "https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png",
+      {
+        maxNativeZoom: 20,
+        maxZoom: 21,
+        pane: "overlayPane",
+        attribution: "&copy; CARTO"
+      }
+    ).addTo(map);
+
+    satBase.on("tileerror", (e) => {
+      if (e && e.tile) {
+        e.tile.style.visibility = "hidden";
+      }
+    });
+
+    L.control.layers(
+      { "Satélite": satBase, "Mapa Urbano (OSM)": osmBase },
+      { "Rótulos de Ruas (Carto)": labelsOverlay },
+      { position: "topright" }
+    ).addTo(map);
 
     const lotesLayer = L.geoJSON(null, {
       onEachFeature: (feature, layer) => {
@@ -1127,6 +1110,8 @@
         });
       }
     }).addTo(map);
+
+    const streetLabelsGroup = L.layerGroup().addTo(map);
 
     const redeLayer = L.geoJSON(null, {
       onEachFeature: (feature, layer) => {
@@ -1142,6 +1127,39 @@
         `);
       }
     }).addTo(map);
+
+    function refreshStreetLabels(mappedLotes) {
+      streetLabelsGroup.clearLayers();
+      if (!state.showStreetLabels || !mappedLotes.length) return;
+      if (map.getZoom() < 18) return;
+
+      const bounds = map.getBounds();
+      const seenStreets = new Set();
+
+      mappedLotes.forEach((item) => {
+        const rua = item.props?.ENDERECO ? String(item.props.ENDERECO).trim() : "";
+        if (!rua || seenStreets.has(rua)) return;
+        const temp = L.geoJSON(item.geom);
+        const b = temp.getBounds();
+        if (!b.isValid()) return;
+        const center = b.getCenter();
+        if (!bounds.contains(center)) return;
+
+        seenStreets.add(rua);
+        const marker = L.circleMarker(center, { radius: 1, opacity: 0, fillOpacity: 0 });
+        marker.bindTooltip(rua, {
+          permanent: true,
+          direction: "center",
+          className: "street-label-tooltip"
+        });
+        marker.addTo(streetLabelsGroup);
+      });
+    }
+
+    map.on("zoomend moveend", () => {
+      const { mappedLotes } = getFiltered();
+      refreshStreetLabels(mappedLotes);
+    });
 
     const chartMain = new Chart(document.getElementById("chartMain"), {
       type: "bar",
@@ -1448,9 +1466,11 @@
           color: "#0f172a",
           weight: 1.1,
           fillColor: colors.get(v) || "#cbd5e1",
-          fillOpacity: dim ? 0.25 : 0.82
+          fillOpacity: dim ? 0.22 : 0.72
         };
       });
+
+      refreshStreetLabels(mappedLotes);
 
       redeLayer.clearLayers();
       if (state.showRede) {
@@ -1622,6 +1642,12 @@
       render();
     });
 
+    document.getElementById("chkStreetLabels").addEventListener("change", (e) => {
+      state.showStreetLabels = e.target.checked;
+      const { mappedLotes } = getFiltered();
+      refreshStreetLabels(mappedLotes);
+    });
+
     document.getElementById("chkDivisor").addEventListener("change", (e) => {
       state.includeDivisor = e.target.checked;
       render();
@@ -1673,6 +1699,7 @@
       document.getElementById("metaLotes").textContent = "Nenhum arquivo carregado";
       document.getElementById("metaRede").textContent = "Nenhum arquivo carregado";
       lotesLayer.clearLayers();
+      streetLabelsGroup.clearLayers();
       redeLayer.clearLayers();
       updateAreaTitle();
       fillFilterOptions();
