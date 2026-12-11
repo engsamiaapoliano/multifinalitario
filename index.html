@@ -3,608 +3,880 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WebGIS PRODESOL — Cidade Dr. José Euclides (Sobral-CE)</title>
+  <title>SanearGIS — Painel WebGIS de Esgotamento Sanitário</title>
 
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
+      --bg-app: #0f172a;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
       --border: #e2e8f0;
-      --primary: #0f4c81;
-      --accent: #0d9488;
-      --success: #16a34a;
-      --warn: #d97706;
-      --danger: #dc2626;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --border-strong: #cbd5e1;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    header {
-      background: linear-gradient(135deg, #0b3954 0%, #0f4c81 60%, #15659c 100%);
-      color: #fff;
-      padding: 16px 24px;
+    /* TOPBAR ESTILO DESKTOP GIS */
+    .topbar {
+      height: 56px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid #1e293b;
+      padding: 0 18px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 4px 14px rgba(11, 57, 84, 0.18);
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 30;
     }
 
-    .brand h1 { font-size: 1.18rem; font-weight: 700; }
-    .brand p { font-size: 0.8rem; opacity: 0.88; margin-top: 2px; }
-
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-
-    .btn {
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.18s ease;
-    }
-
-    .btn:hover { background: rgba(255, 255, 255, 0.22); }
-    .btn-privacy-active { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
-    .btn-privacy-active:hover { background: #fde68a; }
-
-    .container { max-width: 1460px; margin: 0 auto; padding: 18px 20px 36px; }
-
-    .privacy-banner {
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #92400e;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-      display: none;
-    }
-    .privacy-banner.visible { display: block; }
-
-    .upload-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 14px;
+    .brand {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow);
-    }
-
-    .upload-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.83rem; }
-
-    .file-pill {
-      background: var(--surface-alt);
-      border: 1px dashed #94a3b8;
-      padding: 6px 12px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.79rem;
-      color: var(--muted);
-    }
-    .file-pill strong { color: var(--text); }
-
-    .badge-status {
-      font-size: 0.77rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-weight: 600;
-    }
-
-    /* Seletor Hierárquico de Camada */
-    .layer-selector-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .layer-select-wrap {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
     }
 
-    .layer-select-wrap label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .layer-select-wrap select {
-      padding: 8px 12px;
-      border: 2px solid var(--primary);
+    .brand-icon {
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text);
-      background: #f8fafc;
-      min-width: 340px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #fff;
     }
 
-    .quick-pills {
+    .brand-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
     }
 
-    .quick-pill {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      color: #334155;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
+    .crs-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      background: #1e293b;
+      color: #38bdf8;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-top {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: all 0.15s ease;
     }
 
-    .quick-pill:hover { border-color: var(--primary); color: var(--primary); }
-    .quick-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-top:hover { background: #334155; color: #fff; }
 
-    .layer-hint {
-      width: 100%;
-      font-size: 0.77rem;
-      color: var(--muted);
-      padding-top: 4px;
-      border-top: 1px dashed var(--border);
+    .btn-privacy-on {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
     }
+    .btn-privacy-on:hover { background: rgba(245, 158, 11, 0.25); }
 
-    /* Filtros */
-    .filters-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
+    /* WORKSPACE 3 COLUNAS (SIDEBAR ESQUERDA + MAPA CENTRAL + ANALYTICS DIREITA) */
+    .workspace {
+      flex: 1;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 10px;
-      align-items: end;
+      grid-template-columns: 310px 1fr 390px;
+      overflow: hidden;
+      position: relative;
     }
 
-    .filter-field label {
-      display: block;
-      font-size: 0.71rem;
-      font-weight: 700;
+    @media (max-width: 1200px) {
+      .workspace { grid-template-columns: 270px 1fr 340px; }
+    }
+
+    /* SIDEBAR ESQUERDA: CAMADAS E FILTROS */
+    .sidebar-left {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px;
+      gap: 16px;
+    }
+
+    .section-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 0.69rem;
+      font-weight: 800;
       text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 4px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .filter-field select,
-    .filter-field input {
+    .file-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .file-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .file-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      display: inline-block;
+      margin-right: 5px;
+    }
+    .file-status-dot.loaded { background: #10b981; }
+
+    .file-input-btn {
+      font-size: 0.74rem;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 5px 8px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .file-input-btn:hover { background: #bae6fd; }
+    .file-input-btn input { display: none; }
+
+    .file-meta {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* SELETOR DA CAMADA TEMÁTICA ÚNICA */
+    .active-layer-card {
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+      border: 1.5px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .active-layer-card select {
       width: 100%;
-      padding: 7px 9px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid #0284c7;
       background: #fff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
     }
 
-    .btn-reset {
-      background: #f1f5f9;
-      color: var(--text);
-      border: 1px solid #cbd5e1;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.81rem;
+    .layer-desc-text {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      line-height: 1.38;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    /* FILTROS */
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-wrap label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .field-wrap select,
+    .field-wrap input {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-muted);
+      color: var(--text-main);
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-reset:hover { background: #e2e8f0; }
+    .btn-secondary:hover { background: #e2e8f0; }
 
-    /* KPIs Hierárquicos */
-    .kpi-grid {
+    /* ÁREA CENTRAL: MAPA + LEGENDA FLUTUANTE */
+    .map-stage {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      background: #cbd5e1;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+      z-index: 1;
+    }
+
+    /* OVERLAY INICIAL QUANDO NÃO HÁ DADOS NA MEMÓRIA */
+    .empty-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(5px);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .empty-overlay.hidden { display: none; }
+
+    .drop-modal {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 540px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+
+    .drop-modal h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .drop-modal p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .drop-grid {
       display: grid;
-      grid-template-columns: 1.25fr repeat(4, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
       margin-bottom: 16px;
     }
 
-    @media (max-width: 1120px) {
-      .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-    }
-
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px 15px;
-      box-shadow: var(--shadow);
-      border-left: 4px solid var(--primary);
-    }
-
-    .kpi-card.hero {
-      background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
-      border-left: 5px solid var(--success);
-      border-color: #a7f3d0;
-    }
-
-    .kpi-card.accent { border-left-color: var(--accent); }
-    .kpi-card.warn { border-left-color: var(--warn); }
-
-    .kpi-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .kpi-card.hero .kpi-label { color: #065f46; }
-    .kpi-value { font-size: 1.48rem; font-weight: 800; margin: 3px 0 2px; color: var(--text); }
-    .kpi-card.hero .kpi-value { color: #047857; font-size: 1.65rem; }
-    .kpi-sub { font-size: 0.74rem; color: var(--muted); }
-
-    /* Layout Principal */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    @media (max-width: 1060px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
+    .drop-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 18px 12px;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: all 0.15s ease;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      gap: 6px;
     }
 
-    .panel-header {
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--border);
+    .drop-box:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .drop-box strong { font-size: 0.83rem; color: var(--text-main); }
+    .drop-box span { font-size: 0.73rem; color: var(--text-muted); }
+    .drop-box input { display: none; }
+
+    .drop-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: var(--bg-muted);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    /* LEGENDA FLUTUANTE DO MAPA (SINCRONIZADA COM O GRÁFICO) */
+    .map-legend {
+      position: absolute;
+      bottom: 20px;
+      left: 16px;
+      z-index: 15;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 14px;
+      max-width: 310px;
+      max-height: 270px;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .map-legend-header {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--surface-alt);
     }
 
-    .panel-header h2 { font-size: 0.92rem; font-weight: 700; }
-
-    #map { width: 100%; height: 570px; z-index: 1; background: #e2e8f0; }
-
-    .legend-box {
-      padding: 11px 16px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.77rem;
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
 
-    .legend-title {
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-      text-transform: uppercase;
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      padding: 3px 5px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .legend-row:hover { background: var(--bg-muted); }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .legend-left span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dot-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      flex-shrink: 0;
+    }
+
+    .line-swatch {
+      width: 16px;
+      height: 3.5px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .legend-count {
+      font-family: 'JetBrains Mono', monospace;
       font-size: 0.71rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
-    .legend-items { display: flex; flex-wrap: wrap; gap: 8px 14px; }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .swatch { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.25); flex-shrink: 0; }
-    .swatch-line { width: 18px; height: 4px; border-radius: 2px; flex-shrink: 0; }
+    /* SIDEBAR DIREITA: PAINEL SINCRONIZADO (1 GRÁFICO = MAPA ATIVO) */
+    .sidebar-right {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px;
+      gap: 14px;
+    }
 
-    .charts-stack { padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+    .sync-banner {
+      background: var(--primary-soft);
+      border: 1px solid #bae6fd;
+      color: var(--primary-dark);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
 
-    .chart-box {
+    .kpi-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .kpi-tile {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 11px;
+    }
+
+    .kpi-tile.highlight {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f8fafc 100%);
+      border-color: #a7f3d0;
+    }
+
+    .kpi-tile-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .kpi-tile-val {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 2px 0;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .kpi-tile.highlight .kpi-tile-val { color: var(--emerald); }
+
+    .kpi-tile-sub {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .analytics-card {
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
       background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .chart-header {
+    .analytics-card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .chart-header h3 { font-size: 0.83rem; font-weight: 700; color: var(--text); }
-
-    .chart-header select {
-      padding: 4px 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      background: #f8fafc;
+    .analytics-card-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
     }
 
-    .chart-canvas-wrap { position: relative; height: 205px; }
+    .chart-wrap-main {
+      position: relative;
+      height: 235px;
+    }
 
-    /* Tabela */
-    .table-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+    .chart-wrap-rede {
+      position: relative;
+      height: 170px;
+    }
+
+    /* MODAL / GAVETA DA TABELA SOB DEMANDA */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      background: #fff;
+      width: 100%;
+      max-width: 1380px;
+      height: 72vh;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
     }
 
-    .table-wrap { overflow-x: auto; max-height: 340px; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { background: var(--surface-alt); font-weight: 700; color: var(--muted); position: sticky; top: 0; z-index: 2; }
-    tr:hover td { background: #f1f5f9; cursor: pointer; }
-
-    .pill-tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      background: #e2e8f0;
-      color: #1e293b;
+    .drawer-header {
+      padding: 12px 18px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .popup-table { border-collapse: collapse; width: 100%; font-size: 0.76rem; margin-top: 6px; }
-    .popup-table td { padding: 3px 6px; border-bottom: 1px solid #e2e8f0; white-space: normal; }
+    .table-scroll {
+      flex: 1;
+      overflow: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { padding: 8px 11px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--bg-muted); font-weight: 700; color: var(--text-secondary); position: sticky; top: 0; z-index: 2; }
+    tr:hover td { background: #f0f9ff; cursor: pointer; }
+
+    /* POPUP DO MAPA */
+    .popup-table { border-collapse: collapse; width: 100%; font-size: 0.75rem; margin-top: 6px; }
+    .popup-table td { padding: 3.5px 5px; border-bottom: 1px solid #e2e8f0; white-space: normal; }
     .popup-table td:first-child { font-weight: 700; color: #334155; width: 42%; }
-
-    .popup-details {
-      margin-top: 8px;
-      border-top: 1px dashed #cbd5e1;
-      padding-top: 6px;
-    }
-
-    .popup-details summary {
-      cursor: pointer;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--primary);
-      user-select: none;
-    }
+    .popup-details { margin-top: 7px; border-top: 1px dashed #cbd5e1; padding-top: 5px; }
+    .popup-details summary { cursor: pointer; font-size: 0.75rem; font-weight: 700; color: var(--primary-dark); }
   </style>
 </head>
 <body>
 
-  <header>
+  <!-- BARRA SUPERIOR NEUTRA -->
+  <header class="topbar">
     <div class="brand">
-      <h1>WebGIS PRODESOL — Cidade Dr. José Euclides</h1>
-      <p>Camada Principal: Imóveis Ligados à Rede → Ramificação Estratificada • SIRGAS 2000 / UTM 24S (EPSG:31984)</p>
+      <div class="brand-icon">SG</div>
+      <div>
+        <div class="brand-title" id="appTitle">SanearGIS — Monitoramento de Esgotamento Sanitário</div>
+        <div class="brand-sub">
+          <span id="areaBadge">Nenhum bairro carregado</span>
+          <span class="crs-tag">SIRGAS 2000 / UTM 24S (EPSG:31984)</span>
+        </div>
+      </div>
     </div>
-    <div class="header-actions">
-      <button id="btnPrivacyMode" class="btn btn-privacy-active" type="button">
+
+    <div class="topbar-controls">
+      <button id="btnPrivacyMode" class="btn-top btn-privacy-on" type="button">
         <span id="privacyIcon">🔒</span>
-        <span id="privacyLabel">Modo Apresentação / Anonimizado: ATIVO</span>
+        <span id="privacyText">Modo Anonimizado: ON</span>
       </button>
-      <button id="btnFitBounds" class="btn" type="button">🎯 Enquadrar Área</button>
+      <button id="btnOpenTable" class="btn-top" type="button">📋 Tabela de Atributos</button>
+      <button id="btnFitBounds" class="btn-top" type="button">🎯 Enquadrar Mapa</button>
+      <button id="btnClearAllData" class="btn-top" type="button">🗑️ Limpar Sessão</button>
     </div>
   </header>
 
-  <div class="container">
+  <!-- ÁREA DE TRABALHO 3 COLUNAS -->
+  <div class="workspace">
 
-    <div id="privacyBanner" class="privacy-banner visible">
-      🔒 <strong>Modo Apresentação / Anonimizado ativo:</strong> CPFs, RGs, cônjuges, telefones e nomes de moradores estão ocultos/mascarados (LGPD). Dados históricos e socioeconômicos ficam recolhidos sob demanda na ficha de cada imóvel.
-    </div>
+    <!-- COLUNA ESQUERDA: ARQUIVOS + CAMADA ATIVA + FILTROS -->
+    <aside class="sidebar-left">
 
-    <div class="upload-bar">
-      <div class="upload-group">
-        <label class="file-pill">
-          <strong>1. Lotes / Inquérito (.geojson):</strong>
-          <input type="file" id="inputInquerito" accept=".geojson,.json" />
+      <div class="section-box">
+        <div class="section-label">1. Bases Georreferenciadas (.geojson)</div>
+
+        <div class="file-card">
+          <div class="file-card-header">
+            <span><i id="dotLotes" class="file-status-dot"></i>Lotes / Inquérito</span>
+            <label class="file-input-btn">
+              Selecionar
+              <input type="file" id="inputInquerito" accept=".geojson,.json" />
+            </label>
+          </div>
+          <div class="file-meta" id="metaLotes">Nenhum arquivo carregado</div>
+        </div>
+
+        <div class="file-card">
+          <div class="file-card-header">
+            <span><i id="dotRede" class="file-status-dot"></i>Rede Coletora</span>
+            <label class="file-input-btn">
+              Selecionar
+              <input type="file" id="inputRede" accept=".geojson,.json" />
+            </label>
+          </div>
+          <div class="file-meta" id="metaRede">Nenhum arquivo carregado</div>
+        </div>
+      </div>
+
+      <!-- CAMADA TEMÁTICA ÚNICA (SINCRONIZA MAPA + GRÁFICO) -->
+      <div class="section-box">
+        <div class="section-label">2. Camada Temática em Exibição</div>
+        <div class="active-layer-card">
+          <select id="selectActiveLayer" aria-label="Camada temática ativa"></select>
+          <div class="layer-desc-text" id="activeLayerDesc">
+            Carregue um arquivo GeoJSON de lotes para visualizar a camada no mapa e no gráfico sincronizado.
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>Exibir Rede Coletora no mapa</span>
+          <input type="checkbox" id="chkShowRede" checked />
         </label>
-        <label class="file-pill">
-          <strong>2. Rede Coletora (.geojson):</strong>
-          <input type="file" id="inputRede" accept=".geojson,.json" />
-        </label>
-        <button id="btnLoadSample" class="btn-reset" type="button">Carregar Amostra Embutida</button>
-      </div>
-      <span id="datasetInfo" class="badge-status">Amostra demonstrativa carregada</span>
-    </div>
-
-    <!-- Seletor Hierárquico de Camadas -->
-    <div class="layer-selector-bar">
-      <div class="layer-select-wrap">
-        <label for="selectMapColumn">🎨 Camada no Mapa:</label>
-        <select id="selectMapColumn"></select>
       </div>
 
-      <div class="quick-pills" id="quickPills">
-        <button class="quick-pill active" data-col="SEXTA" type="button">1. Ligados à Rede (Principal)</button>
-        <button class="quick-pill" data-col="ACOMPANHAM" type="button">2. Estratificação (Intra / Predial)</button>
-        <button class="quick-pill" data-col="POS_PEND" type="button">3. Pendências (POS_PEND)</button>
-        <button class="quick-pill" data-col="DESNIVEL" type="button">4. Desnível</button>
-        <button class="quick-pill" data-col="BENEFICIO" type="button">5. Sondagem Inicial (BENEFICIO)</button>
-      </div>
-
-      <div id="layerDescription" class="layer-hint">
-        Camada principal: soma consolidada dos imóveis efetivamente conectados e contribuindo para a rede coletora (coluna SEXTA).
-      </div>
-    </div>
-
-    <!-- Filtros Operacionais -->
-    <div class="filters-card">
-      <div class="filter-field">
-        <label for="filterSexta">Contribuição (SEXTA)</label>
-        <select id="filterSexta"><option value="">Todos</option></select>
-      </div>
-      <div class="filter-field">
-        <label for="filterAcompanham">Estratificação (ACOMPANHAM)</label>
-        <select id="filterAcompanham"><option value="">Todos</option></select>
-      </div>
-      <div class="filter-field">
-        <label for="filterPosPend">Pendência (POS_PEND)</label>
-        <select id="filterPosPend"><option value="">Todas</option></select>
-      </div>
-      <div class="filter-field">
-        <label for="filterBacia">Sub-bacia (SUB_BACIA)</label>
-        <select id="filterBacia"><option value="">Todas</option></select>
-      </div>
-      <div class="filter-field">
-        <label for="filterSetor">Setor (SETOR)</label>
-        <select id="filterSetor"><option value="">Todos</option></select>
-      </div>
-      <div class="filter-field">
-        <label for="filterSupervisao">Supervisão Rede (SUPERVISAO)</label>
-        <select id="filterSupervisao"><option value="">Todas</option></select>
-      </div>
-      <div class="filter-field">
-        <label for="filterBusca">Busca (Rua / Imóvel / Cad.)</label>
-        <input type="text" id="filterBusca" placeholder="Ex: Raimundo, 133..." />
-      </div>
-      <div>
-        <button id="btnClearFilters" class="btn-reset" type="button" style="width:100%;">Limpar Filtros</button>
-      </div>
-    </div>
-
-    <!-- KPIs na Hierarquia Real -->
-    <div class="kpi-grid">
-      <div class="kpi-card hero">
-        <div class="kpi-label">★ Imóveis Ligados à Rede (SEXTA)</div>
-        <div class="kpi-value" id="kpiLigadosRede">0</div>
-        <div class="kpi-sub" id="kpiPctLigados">0% de 0 lotes filtrados</div>
-      </div>
-      <div class="kpi-card accent">
-        <div class="kpi-label">Intra vs. Predial Executada</div>
-        <div class="kpi-value" id="kpiIntraPredial">0 / 0</div>
-        <div class="kpi-sub" id="kpiCondominialNote">Estratificação em ACOMPANHAM</div>
-      </div>
-      <div class="kpi-card warn">
-        <div class="kpi-label">Pendentes / Desnível / Recusa</div>
-        <div class="kpi-value" id="kpiPendentes">0</div>
-        <div class="kpi-sub">Ainda não contribuindo para a rede</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Terrenos / Fechados / Sem Acesso</div>
-        <div class="kpi-value" id="kpiNaoEdificados">0</div>
-        <div class="kpi-sub">Terrenos baldios, murados ou ausentes</div>
-      </div>
-      <div class="kpi-card accent">
-        <div class="kpi-label">Rede Coletora (UTM 24S)</div>
-        <div class="kpi-value" id="kpiMetrosRede">0 m</div>
-        <div class="kpi-sub" id="kpiSubRede">0 trechos de tubulação</div>
-      </div>
-    </div>
-
-    <!-- Mapa + Gráficos -->
-    <div class="main-grid">
-      <div class="panel">
-        <div class="panel-header">
-          <h2 id="mapModeTitle">Mapa Temático — Imóveis Ligados à Rede (SEXTA)</h2>
-          <span id="mapCounter" class="pill-tag">0 lotes • 0 trechos</span>
+      <!-- FILTROS -->
+      <div class="section-box">
+        <div class="section-label">
+          <span>3. Filtros da Área</span>
         </div>
-        <div id="map"></div>
-        <div class="legend-box">
-          <div class="legend-title">Legenda da Camada Ativa</div>
-          <div class="legend-items" id="legendItems"></div>
+        <div class="filter-group">
+          <div class="field-wrap">
+            <label for="filterBacia">Sub-bacia (SUB_BACIA)</label>
+            <select id="filterBacia"><option value="">Todas</option></select>
+          </div>
+          <div class="field-wrap">
+            <label for="filterSetor">Setor (SETOR)</label>
+            <select id="filterSetor"><option value="">Todos</option></select>
+          </div>
+          <div class="field-wrap">
+            <label for="filterSexta">Contribuição (SEXTA)</label>
+            <select id="filterSexta"><option value="">Todos</option></select>
+          </div>
+          <div class="field-wrap">
+            <label for="filterAcompanham">Execução (ACOMPANHAM)</label>
+            <select id="filterAcompanham"><option value="">Todos</option></select>
+          </div>
+          <div class="field-wrap">
+            <label for="filterPosPend">Pendência (POS_PEND)</label>
+            <select id="filterPosPend"><option value="">Todas</option></select>
+          </div>
+          <div class="field-wrap">
+            <label for="filterSupervisao">Supervisão Rede (SUPERVISAO)</label>
+            <select id="filterSupervisao"><option value="">Todas</option></select>
+          </div>
+          <div class="field-wrap">
+            <label for="filterBusca">Busca Rápida (Rua / Imóvel / Cad.)</label>
+            <input type="text" id="filterBusca" placeholder="Digite rua, nº ou cadastro..." />
+          </div>
+          <button id="btnResetFilters" class="btn-secondary" type="button">Limpar Filtros</button>
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-header">
-          <h2>Estratificação & Métricas da Rede</h2>
-          <span class="pill-tag">1 gráfico = 1 coluna</span>
-        </div>
-        <div class="charts-stack">
-          <div class="chart-box">
-            <div class="chart-header">
-              <h3 id="chart1Title">Camada Principal — SEXTA (Contribuição para a Rede)</h3>
-              <select id="selectChart1Col"></select>
-            </div>
-            <div class="chart-canvas-wrap">
-              <canvas id="chart1"></canvas>
-            </div>
+    </aside>
+
+    <!-- COLUNA CENTRAL: MAPA INTERATIVO -->
+    <main class="map-stage">
+      <div id="map"></div>
+
+      <!-- TELA INICIAL NEUTRA (ZERO DADOS NA MEMÓRIA) -->
+      <div id="emptyOverlay" class="empty-overlay">
+        <div class="drop-modal">
+          <h2>Carregar Base Georreferenciada do Bairro</h2>
+          <p>Nenhuma base fica salva na memória do aplicativo. Selecione os arquivos <strong>.geojson</strong> exportados do QGIS (em SIRGAS 2000 / UTM 24S ou WGS 84) para iniciar a análise.</p>
+
+          <div class="drop-grid">
+            <label class="drop-box">
+              <div style="font-size:1.5rem;">🏘️</div>
+              <strong>1. Lotes / Inquérito</strong>
+              <span>Polígonos das residências (.geojson)</span>
+              <input type="file" id="modalInputLotes" accept=".geojson,.json" />
+            </label>
+
+            <label class="drop-box">
+              <div style="font-size:1.5rem;">〰️</div>
+              <strong>2. Rede Coletora</strong>
+              <span>Trechos lineares da rede (.geojson)</span>
+              <input type="file" id="modalInputRede" accept=".geojson,.json" />
+            </label>
           </div>
 
-          <div class="chart-box">
-            <div class="chart-header">
-              <h3 id="chart2Title">Ramificação Estratificada — ACOMPANHAM</h3>
-              <select id="selectChart2Col"></select>
-            </div>
-            <div class="chart-canvas-wrap">
-              <canvas id="chart2"></canvas>
-            </div>
-          </div>
-
-          <div class="chart-box">
-            <div class="chart-header">
-              <h3>Rede Coletora por STATUS (metros em EPSG:31984)</h3>
-              <label style="font-size:0.74rem;color:var(--muted);display:flex;align-items:center;gap:4px;">
-                <input type="checkbox" id="chkIncludeDivisor" /> Incluir divisor de bacias
-              </label>
-            </div>
-            <div class="chart-canvas-wrap">
-              <canvas id="chart3"></canvas>
-            </div>
+          <div class="drop-hint">
+            💡 Você pode carregar apenas os Lotes, apenas a Rede ou ambos. As cores do mapa e do gráfico lateral sempre mostram a mesma camada selecionada.
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Tabela Resumida (Clique abre ficha completa sob demanda) -->
-    <div class="table-panel">
-      <div class="panel-header">
-        <h2>Resumo dos Lotes (Clique em uma linha para abrir o lote e a ficha completa sob demanda)</h2>
-        <span id="tableCount" class="pill-tag">Exibindo 0 registros</span>
+      <!-- LEGENDA FLUTUANTE SINCRONIZADA -->
+      <div id="mapLegend" class="map-legend" style="display:none;">
+        <div class="map-legend-header">
+          <span id="legendLayerTitle">Legenda do Mapa</span>
+          <span style="font-size:0.65rem;font-weight:600;color:#0284c7;">Clique p/ filtrar</span>
+        </div>
+        <div id="legendList" class="legend-list"></div>
       </div>
-      <div class="table-wrap">
+    </main>
+
+    <!-- COLUNA DIREITA: PAINEL SINCRONIZADO COM O MAPA -->
+    <aside class="sidebar-right">
+
+      <div class="sync-banner">
+        <span>🔗</span>
+        <span id="syncBannerText">O gráfico abaixo espelha exatamente a camada pintada no mapa.</span>
+      </div>
+
+      <!-- KPIs OBJETIVOS -->
+      <div class="kpi-pair">
+        <div class="kpi-tile highlight">
+          <div class="kpi-tile-label">Ligados à Rede (SEXTA)</div>
+          <div class="kpi-tile-val" id="kpiLigados">0</div>
+          <div class="kpi-tile-sub" id="kpiLigadosPct">0% dos lotes filtrados</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-tile-label">Intra / Predial Exec.</div>
+          <div class="kpi-tile-val" id="kpiIntraPredial">0 / 0</div>
+          <div class="kpi-tile-sub">Coluna ACOMPANHAM</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-tile-label">Pendentes / Desnível</div>
+          <div class="kpi-tile-val" id="kpiPendentes">0</div>
+          <div class="kpi-tile-sub">Não ligados à rede</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-tile-label">Rede Assentada (UTM)</div>
+          <div class="kpi-tile-val" id="kpiRedeMetros">0 m</div>
+          <div class="kpi-tile-sub" id="kpiRedeTrechos">0 trechos (sem divisor)</div>
+        </div>
+      </div>
+
+      <!-- GRÁFICO 1: ESTRITAMENTE SINCRONIZADO COM A CAMADA ATIVA DO MAPA -->
+      <div class="analytics-card">
+        <div class="analytics-card-title">
+          <span id="mainChartTitle">Distribuição da Camada no Mapa</span>
+        </div>
+        <div class="analytics-card-sub" id="mainChartSub">
+          As cores das barras correspondem exatamente às cores dos lotes no mapa. Clique em uma barra para filtrar.
+        </div>
+        <div class="chart-wrap-main">
+          <canvas id="chartSyncLayer"></canvas>
+        </div>
+      </div>
+
+      <!-- GRÁFICO 2: REDE COLETORA (CAMADA LINEAR SEPARADA) -->
+      <div class="analytics-card">
+        <div class="analytics-card-title">
+          <span>Rede Coletora por Status (metros)</span>
+          <label style="font-size:0.69rem;font-weight:600;color:var(--text-muted);display:flex;align-items:center;gap:4px;">
+            <input type="checkbox" id="chkDivisor" /> Divisor bacia
+          </label>
+        </div>
+        <div class="analytics-card-sub">
+          Extensão calculada diretamente nas coordenadas métricas (EPSG:31984).
+        </div>
+        <div class="chart-wrap-rede">
+          <canvas id="chartRede"></canvas>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- GAVETA DA TABELA SOB DEMANDA -->
+  <div id="tableDrawer" class="drawer-backdrop">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <strong style="font-size:0.9rem;">Tabela de Atributos dos Lotes Filtrados</strong>
+          <span id="drawerCount" style="font-size:0.78rem;color:var(--text-muted);margin-left:8px;">0 registros</span>
+        </div>
+        <button id="btnCloseTable" class="btn-secondary" style="width:auto;" type="button">Fechar ✕</button>
+      </div>
+      <div class="table-scroll">
         <table>
-          <thead>
-            <tr id="tableHeadRow"></tr>
-          </thead>
+          <thead><tr id="tableHeadRow"></tr></thead>
           <tbody id="tableBody"></tbody>
         </table>
       </div>
     </div>
-
   </div>
 
-  <!-- Bibliotecas CDN -->
+  <!-- Scripts CDN -->
   <script src="https://unpkg.com/proj4@2.11.0/dist/proj4.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <script>
+    // =========================================================================
+    // 1. CONFIGURAÇÃO GEODÉSICA (SIRGAS 2000 / UTM ZONA 24S - EPSG:31984)
+    // =========================================================================
     proj4.defs("EPSG:31984", "+proj=utm +zone=24 +south +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs");
 
     function reprojectCoord(coord) {
@@ -635,183 +907,96 @@
       return total;
     }
 
-    // Hierarquia das colunas: Principal -> Estratificada -> Pendências -> Secundárias/Históricas
-    const COLUMN_GROUPS = [
+    // =========================================================================
+    // 2. CATÁLOGO HIERÁRQUICO DE CAMADAS (1 CAMADA = 1 COLUNA DA TABELA)
+    // =========================================================================
+    const LAYER_CATALOG = [
       {
-        group: "1. Camada Principal & Estratificação de Obra",
+        group: "Camada Principal & Estratificação",
         items: [
-          { key: "SEXTA", label: "SEXTA — Imóveis Ligados à Rede (Camada Principal)", desc: "Camada principal: soma consolidada de todos os imóveis conectados e contribuindo para a rede coletora." },
-          { key: "ACOMPANHAM", label: "ACOMPANHAM — Estratificação (Intra / Predial / Pendente)", desc: "Ramificação estratificada da execução de engenharia por tipo de ligação e pendência." }
+          { key: "SEXTA", label: "Contribuição Efetiva — Imóveis Ligados à Rede (SEXTA)", desc: "Camada principal: mostra o total de imóveis efetivamente conectados e contribuindo para a rede coletora." },
+          { key: "ACOMPANHAM", label: "Estratificação da Obra — Intra / Predial / Pendente (ACOMPANHAM)", desc: "Detalhamento de engenharia: ligação intradomiciliar executada, predial executada, pendências, desnível e recusas." }
         ]
       },
       {
-        group: "2. Pendências & Interferências Técnicas",
+        group: "Pendências & Interferências Técnicas",
         items: [
-          { key: "POS_PEND", label: "POS_PEND — Situação de Pendência Pós-Vistoria", desc: "Classificação atual de pendência (OK, Desnível, Termo, Frente de Serviço, etc.)." },
-          { key: "DESNIVEL", label: "DESNIVEL — Condição Altimétrica do Imóvel", desc: "Identificação de desnível que interfere na ligação por gravidade." },
-          { key: "DRENAGEM_C", label: "DRENAGEM_C — Drenagem Pluvial Conjunta", desc: "Identifica imóveis com água pluvial misturada ao esgoto." },
-          { key: "TERMO", label: "TERMO — Autorização / Adesão", desc: "Situação do termo de adesão para obra intradomiciliar." }
+          { key: "POS_PEND", label: "Pendências Pós-Vistoria (POS_PEND)", desc: "Situação atual de pendência técnica ou social por lote." },
+          { key: "DESNIVEL", label: "Condição Altimétrica / Desnível (DESNIVEL)", desc: "Identifica imóveis sem desnível, com desnível ou acima da rua." },
+          { key: "DRENAGEM_C", label: "Drenagem Pluvial Conjunta (DRENAGEM_C)", desc: "Identifica contribuição de água de chuva misturada ao esgoto." },
+          { key: "TERMO", label: "Termo de Autorização / Adesão (TERMO)", desc: "Controle de assinatura de termo para execução intradomiciliar." }
         ]
       },
       {
-        group: "3. Sondagem Inicial & Dados Secundários (Sob Consulta)",
+        group: "Sondagem Inicial & Cadastro (Sob Consulta)",
         items: [
-          { key: "BENEFICIO", label: "BENEFICIO — Sondagem Social Inicial (Histórico)", desc: "Identificação inicial feita pela equipe social antes da execução." },
-          { key: "DEST_DEJET", label: "DEST_DEJET — Destino Anterior dos Dejetos", desc: "Situação sanitária anterior à ligação." },
-          { key: "SITUACAO_I", label: "SITUACAO_I — Situação do Imóvel (Própria / Alugada)", desc: "Condição de ocupação do imóvel." },
-          { key: "USO_IMOV", label: "USO_IMOV — Uso do Imóvel", desc: "Residencial, Comercial ou Misto." },
-          { key: "SUB_BACIA", label: "SUB_BACIA — Sub-bacia", desc: "Divisão hidrográfica/sanitária." },
-          { key: "SETOR", label: "SETOR — Setor", desc: "Setorização territorial." },
-          { key: "SUPERVISAO", label: "SUPERVISAO — Consórcio Supervisor", desc: "Consórcio fiscalizador." },
-          { key: "8.", label: "8. — Satisfação Pós-Obra", desc: "Pesquisa de percepção da população após a obra." }
+          { key: "BENEFICIO", label: "Sondagem Inicial — Benefício Previsto (BENEFICIO)", desc: "Levantamento social inicial antes da execução da obra." },
+          { key: "DEST_DEJET", label: "Destino Anterior dos Dejetos (DEST_DEJET)", desc: "Rede de afastamento, fossa séptica ou outro destino anterior." },
+          { key: "SITUACAO_I", label: "Ocupação do Imóvel (SITUACAO_I)", desc: "Própria, alugada, cedida." },
+          { key: "USO_IMOV", label: "Uso do Imóvel (USO_IMOV)", desc: "Residencial, comercial ou misto." },
+          { key: "SUB_BACIA", label: "Sub-bacia Sanitária (SUB_BACIA)", desc: "Divisão por sub-bacia de esgotamento." },
+          { key: "SETOR", label: "Setor de Cadastro (SETOR)", desc: "Setorização territorial do bairro." },
+          { key: "8.", label: "Pesquisa Pós-Obra — Satisfação (Campo 8.)", desc: "Grau de satisfação dos moradores entrevistados após a obra." }
         ]
       }
     ];
 
-    const ALL_COLUMNS = COLUMN_GROUPS.flatMap((g) => g.items);
+    const ALL_LAYERS = LAYER_CATALOG.flatMap((g) => g.items);
 
-    const FIXED_COLORS = {
-      // SEXTA (Camada Principal)
-      "Imóveis ligados já a rede": "#16a34a",
-      // ACOMPANHAM (Estratificada)
+    const SEMANTIC_COLORS = {
+      "Imóveis ligados já a rede": "#10b981",
       "Ligação predial executada": "#0284c7",
       "Ligação intradomiciliar executada": "#0d9488",
       "Ligação predial pendente": "#f59e0b",
       "Ligação intradomiciliar pendente": "#eab308",
       "Ligação pendente - imóvel fechado": "#f97316",
       "Imóvel com desnível": "#7c3aed",
-      "Recusa ligação intradomiciliar": "#dc2626",
-      // POS_PEND
-      "OK": "#16a34a",
+      "Recusa ligação intradomiciliar": "#e11d48",
+      "OK": "#10b981",
       "DOCUMENTACAO OK": "#22c55e",
       "SOCIAL PRECISA PEGAR TERMO": "#eab308",
       "POSSIVEL PENDENCIA DE TERMO DE ADESAO": "#f59e0b",
       "DESNIVEL": "#7c3aed",
-      "RECUSA INTRA POS EXECUCAO": "#dc2626",
-      "AUSENTE/RECUSA": "#ef4444",
+      "RECUSA INTRA POS EXECUCAO": "#e11d48",
+      "AUSENTE/RECUSA": "#f43f5e",
       "TERRENO": "#64748b",
       "FRENTE DE SERVICO": "#0284c7",
       "POSSIVEL FRENTE DE SERVICO": "#38bdf8",
-      // BENEFICIO / DESNIVEL / TERMO
       "LIG. PREDIAL": "#0284c7",
       "LIG. INTRADOMICILIAR": "#0d9488",
-      "SEM DESNÍVEL": "#16a34a",
+      "SEM DESNÍVEL": "#10b981",
       "COM DESNÍVEL": "#7c3aed",
-      "COM TERMO": "#16a34a",
+      "COM TERMO": "#10b981",
       "NÃO NECESSITA": "#0284c7",
-      "RECUSA TERMO": "#dc2626",
-      "Não ligado / Sem registro": "#cbd5e1"
+      "RECUSA TERMO": "#e11d48",
+      "Não ligado / Sem registro": "#cbd5e1",
+      "Vazio / Não preenchido": "#cbd5e1"
     };
 
-    const AUTO_PALETTE = [
+    const FALLBACK_PALETTE = [
       "#2563eb", "#0891b2", "#9333ea", "#db2777", "#65a30d",
       "#d97706", "#059669", "#4f46e5", "#e11d48", "#0284c7"
     ];
 
-    const SAMPLE_INQUERITO = {
-      type: "FeatureCollection",
-      name: "INQUERITO_CIDADE_DR_JOSE_EUCLIDES",
-      features: [
-        {
-          type: "Feature",
-          properties: {
-            ID: 1, ENDERECO: "RUA LUÍS SANTOS AQUINO", IMOVEL: "179", N_CADASTRO: 133,
-            CADASTRADO: "Mauro Sérgio Fernandes", BENEFICIO: "LIG. PREDIAL", TERMO: "NÃO NECESSITA",
-            DESNIVEL: "SEM DESNÍVEL", DRENAGEM_C: "NÃO", OBSERVACAO: "Esgoto para lateral (imóvel de esquina).",
-            SITUACAO_I: "ALUGADA", USO_IMOV: "RESIDENCIAL", DEST_DEJET: "REDE DE AFASTAMENTO",
-            SETOR: "2", BAIRRO: "JOSÉ EUCLIDES", CONTATO: "993659798",
-            ACOMPANHAM: "Ligação predial executada", SUB_BACIA: "Bacia 01",
-            SEXTA: "Imóveis ligados já a rede", POS_PEND: "OK", SUPERVISAO: "CONSÓRCIO COMOL CERTARE"
-          },
-          geometry: {
-            type: "MultiPolygon",
-            coordinates: [[[[347680.917921144, 9593754.370979901], [347677.1808961216, 9593749.886635406], [347671.162116868, 9593754.90238045], [347667.769603765, 9593757.72952863], [347671.519922107, 9593762.29278526], [347674.839264926, 9593759.49482926], [347680.917921144, 9593754.370979901]]]]
-          }
-        },
-        {
-          type: "Feature",
-          properties: {
-            ID: 1, ENDERECO: "RUA LUÍS SANTOS AQUINO", IMOVEL: "311", N_CADASTRO: 132,
-            CADASTRADO: "João Batista Iris", BENEFICIO: "LIG. PREDIAL", TERMO: "COM TERMO",
-            DESNIVEL: "SEM DESNÍVEL", DRENAGEM_C: "NÃO", OBSERVACAO: "Esgoto para rede condominial que passa atrás.",
-            SITUACAO_I: "PRÓPRIA", USO_IMOV: "RESIDENCIAL", DEST_DEJET: "REDE DE AFASTAMENTO",
-            SETOR: "2", BAIRRO: "JOSÉ EUCLIDES", CONTATO: "992541869",
-            ACOMPANHAM: "Ligação predial executada", SUB_BACIA: "Bacia 01",
-            SEXTA: "Imóveis ligados já a rede", POS_PEND: "OK", SUPERVISAO: "CONSÓRCIO COMOL CERTARE"
-          },
-          geometry: {
-            type: "MultiPolygon",
-            coordinates: [[[[347668.1221574548, 9593733.70306477], [347666.2744105117, 9593731.472043183], [347664.3459622688, 9593729.143580578], [347652.686649706, 9593739.00924389], [347656.6467726123, 9593743.662966866], [347668.1221574548, 9593733.70306477]]]]
-          }
-        },
-        {
-          type: "Feature",
-          properties: {
-            ID: 1, ENDERECO: "RUA RAIMUNDO ALVES", IMOVEL: "418", N_CADASTRO: 152,
-            CADASTRADO: "Maria Estela Carvalho Gomes", BENEFICIO: "LIG. INTRADOMICILIAR", TERMO: "COM TERMO",
-            DESNIVEL: "SEM DESNÍVEL", DRENAGEM_C: "NÃO", OBSERVACAO: "Esgoto ligado para frente da residência.",
-            SITUACAO_I: "PRÓPRIA", USO_IMOV: "RESIDENCIAL", DEST_DEJET: "REDE DE AFASTAMENTO",
-            SETOR: "2", BAIRRO: "JOSÉ EUCLIDES", CONTATO: "994849581",
-            ACOMPANHAM: "Ligação intradomiciliar executada", SUB_BACIA: "Bacia 01",
-            SEXTA: "Imóveis ligados já a rede", POS_PEND: "OK", SUPERVISAO: "CONSÓRCIO COMOL CERTARE"
-          },
-          geometry: {
-            type: "MultiPolygon",
-            coordinates: [[[[347548.114023878, 9593769.01259727], [347544.7780953542, 9593765.077408828], [347533.89359568, 9593774.57320005], [347537.4404870439, 9593778.568969939], [347548.114023878, 9593769.01259727]]]]
-          }
-        },
-        {
-          type: "Feature",
-          properties: {
-            ID: 1, ENDERECO: "RUA FCO ALFREDO CAVALCANTE", IMOVEL: "609", N_CADASTRO: 75,
-            CADASTRADO: "BRUNO LOPES DA SILVA", BENEFICIO: "LIG. INTRADOMICILIAR", TERMO: "COM DESNIVEL",
-            DESNIVEL: "COM DESNÍVEL", DRENAGEM_C: "NÃO", OBSERVACAO: "Esgoto ligado para trás da residência.",
-            SITUACAO_I: "ALUGADA", USO_IMOV: "RESIDENCIAL", DEST_DEJET: "REDE DE AFASTAMENTO",
-            SETOR: "6", BAIRRO: "JOSÉ EUCLIDES", CONTATO: "994484182",
-            ACOMPANHAM: "Imóvel com desnível", SUB_BACIA: "Bacia 03",
-            SEXTA: null, POS_PEND: "DESNIVEL", SUPERVISAO: "CONSÓRCIO MAGNA E BECK"
-          },
-          geometry: {
-            type: "MultiPolygon",
-            coordinates: [[[[347379.7977071217, 9593262.61747131], [347375.2098441337, 9593266.215154931], [347367.0992569521, 9593272.118096696], [347368.914617815, 9593274.42267621], [347374.196244311, 9593270.92247629], [347381.644301149, 9593264.85784647], [347379.7977071217, 9593262.61747131]]]]
-          }
-        }
-      ]
-    };
-
-    const SAMPLE_REDE = {
-      type: "FeatureCollection",
-      name: "SES_JOSE_EUCLIDES_MARCO_2024",
-      features: [
-        {
-          type: "Feature",
-          properties: { SEMANAL: null, STATUS: "(Rede de esgoto executada e pavimentada (Asfalto))", SUPERVISAO: "CONSÓRCIO MAGNA E BECK" },
-          geometry: { type: "MultiLineString", coordinates: [[[347555.3176902357, 9593698.839502325], [347596.70625978126, 9593750.202283751], [347636.6275000004, 9593797.948999999]]] }
-        },
-        {
-          type: "Feature",
-          properties: { SEMANAL: null, STATUS: "(Rede de esgoto à executar)", SUPERVISAO: "CONSÓRCIO MAGNA E BECK" },
-          geometry: { type: "MultiLineString", coordinates: [[[347061.99660563376, 9593850.977117356], [347106.38969767047, 9593896.238389956], [347145.39639149985, 9593933.269188937]]] }
-        }
-      ]
-    };
-
+    // =========================================================================
+    // 3. ESTADO ZERO DADOS NA MEMÓRIA
+    // =========================================================================
     let state = {
-      rawInquerito: SAMPLE_INQUERITO,
-      rawRede: SAMPLE_REDE,
+      lotesFileName: "",
+      redeFileName: "",
       inqueritoFeatures: [],
       redeFeatures: [],
-      mapColumn: "SEXTA",        // Começa na camada principal: Imóveis ligados à rede
-      chart1Column: "SEXTA",     // Gráfico 1: Camada principal
-      chart2Column: "ACOMPANHAM",// Gráfico 2: Ramificação estratificada
+      activeLayerKey: "SEXTA",
+      quickLayerValueFilter: "", // Filtro ao clicar na barra do gráfico ou legenda
+      showRedeOnMap: true,
       includeDivisor: false,
       privacyMode: true,
       filters: {
+        bacia: "",
+        setor: "",
         sexta: "",
         acompanham: "",
         posPend: "",
-        bacia: "",
-        setor: "",
         supervisao: "",
         busca: ""
       }
@@ -839,35 +1024,35 @@
       return String(val);
     }
 
-    function getStrictColumnValue(props, colKey) {
-      const raw = props ? props[colKey] : null;
+    function getStrictValue(props, key) {
+      const raw = props ? props[key] : null;
       if (raw === null || raw === undefined || String(raw).trim() === "") {
-        return colKey === "SEXTA" ? "Não ligado / Sem registro" : "Vazio / Não preenchido";
+        return key === "SEXTA" ? "Não ligado / Sem registro" : "Vazio / Não preenchido";
       }
       return String(raw).trim();
     }
 
-    function buildProcessedData() {
-      state.inqueritoFeatures = (state.rawInquerito.features || []).map((f, idx) => ({
-        _uid: idx,
-        props: f.properties || {},
-        leafletGeom: reprojectGeometry(f.geometry)
-      }));
-
-      state.redeFeatures = (state.rawRede.features || []).map((f, idx) => ({
-        _uid: idx,
-        props: f.properties || {},
-        lengthMeters: calcUtmLineLengthMeters(f.geometry),
-        leafletGeom: reprojectGeometry(f.geometry)
-      }));
-
-      populateFilters();
-      renderAll();
-      fitMapToData();
+    function getColor(val, idx) {
+      return SEMANTIC_COLORS[val] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
     }
 
-    // Mapa Leaflet com maxNativeZoom configurado para não sumir a imagem de satélite no zoom máximo
-    const map = L.map("map", { zoomControl: true, maxZoom: 21 }).setView([-3.68, -40.35], 16);
+    function colorForRede(statusText) {
+      const s = String(statusText || "").toLowerCase();
+      if (s.includes("divisor")) return "#0f172a";
+      if (s.includes("à executar") || s.includes("a executar")) return "#e11d48";
+      if (s.includes("recalque")) return "#f59e0b";
+      if (s.includes("existente")) return "#6366f1";
+      if (s.includes("asfalto")) return "#1e293b";
+      if (s.includes("intertravado")) return "#0d9488";
+      if (s.includes("paralelepípedo")) return "#0284c7";
+      if (s.includes("executada")) return "#10b981";
+      return "#64748b";
+    }
+
+    // =========================================================================
+    // 4. MAPA LEAFLET (SATÉLITE COM maxNativeZoom CORRIGIDO)
+    // =========================================================================
+    const map = L.map("map", { zoomControl: true, maxZoom: 21 }).setView([-3.68, -40.35], 15);
 
     const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxNativeZoom: 19,
@@ -884,7 +1069,7 @@
       }
     );
 
-    L.control.layers({ "Ruas (OSM)": osmLayer, "Satélite (Esri)": satLayer }, null, { position: "topright" }).addTo(map);
+    L.control.layers({ "Mapa Urbano": osmLayer, "Imagem Satélite": satLayer }, null, { position: "topright" }).addTo(map);
 
     const inqueritoLayerGroup = L.geoJSON(null, {
       onEachFeature: (feature, layer) => {
@@ -898,83 +1083,66 @@
       onEachFeature: (feature, layer) => {
         const p = feature.properties || {};
         layer.bindPopup(`
-          <strong>Rede Coletora (Camada Linear)</strong>
+          <strong>Trecho da Rede Coletora</strong>
           <table class="popup-table">
-            <tr><td>STATUS</td><td>${p.STATUS || "—"}</td></tr>
-            <tr><td>SUPERVISAO</td><td>${p.SUPERVISAO || "—"}</td></tr>
-            <tr><td>SEMANAL</td><td>${p.SEMANAL || "—"}</td></tr>
+            <tr><td>Status</td><td>${p.STATUS || "—"}</td></tr>
+            <tr><td>Supervisão</td><td>${p.SUPERVISAO || "—"}</td></tr>
+            <tr><td>Etapa</td><td>${p.SEMANAL || "—"}</td></tr>
             <tr><td>Extensão (UTM 24S)</td><td><strong>${(p._lengthMeters || 0).toFixed(1)} m</strong></td></tr>
           </table>
         `);
       }
     }).addTo(map);
 
-    let chart1, chart2, chart3;
-    function initCharts() {
-      const opts = {
+    // =========================================================================
+    // 5. GRÁFICOS SINCRONIZADOS
+    // =========================================================================
+    const chartSyncLayer = new Chart(document.getElementById("chartSyncLayer"), {
+      type: "bar",
+      data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderRadius: 5 }] },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: "y",
+        plugins: { legend: { display: false } },
+        onClick: (_, elements) => {
+          if (!elements.length) return;
+          const idx = elements[0].index;
+          const clickedLabel = chartSyncLayer.data.labels[idx];
+          state.quickLayerValueFilter = state.quickLayerValueFilter === clickedLabel ? "" : clickedLabel;
+          renderAll();
+        }
+      }
+    });
+
+    const chartRede = new Chart(document.getElementById("chartRede"), {
+      type: "bar",
+      data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderRadius: 5 }] },
+      options: {
         responsive: true,
         maintainAspectRatio: false,
         indexAxis: "y",
         plugins: { legend: { display: false } }
-      };
-      chart1 = new Chart(document.getElementById("chart1"), {
-        type: "bar",
-        data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderRadius: 5 }] },
-        options: opts
-      });
-      chart2 = new Chart(document.getElementById("chart2"), {
-        type: "bar",
-        data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderRadius: 5 }] },
-        options: opts
-      });
-      chart3 = new Chart(document.getElementById("chart3"), {
-        type: "bar",
-        data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderRadius: 5 }] },
-        options: opts
-      });
-    }
-    initCharts();
+      }
+    });
 
-    function populateColumnSelectors() {
-      const html = COLUMN_GROUPS.map((grp) => `
-        <optgroup label="${grp.group}">
-          ${grp.items.map((c) => `<option value="${c.key}">${c.label}</option>`).join("")}
+    // Popula seletor de camada ativa
+    function initLayerSelector() {
+      const sel = document.getElementById("selectActiveLayer");
+      sel.innerHTML = LAYER_CATALOG.map((g) => `
+        <optgroup label="${g.group}">
+          ${g.items.map((it) => `<option value="${it.key}">${it.label}</option>`).join("")}
         </optgroup>
       `).join("");
-
-      ["selectMapColumn", "selectChart1Col", "selectChart2Col"].forEach((id) => {
-        document.getElementById(id).innerHTML = html;
-      });
-      document.getElementById("selectMapColumn").value = state.mapColumn;
-      document.getElementById("selectChart1Col").value = state.chart1Column;
-      document.getElementById("selectChart2Col").value = state.chart2Column;
+      sel.value = state.activeLayerKey;
     }
-    populateColumnSelectors();
+    initLayerSelector();
 
-    function getColorForValue(val, idx) {
-      if (FIXED_COLORS[val]) return FIXED_COLORS[val];
-      return AUTO_PALETTE[idx % AUTO_PALETTE.length];
-    }
-
-    function colorForRede(statusText) {
-      const s = String(statusText || "").toLowerCase();
-      if (s.includes("divisor")) return "#111827";
-      if (s.includes("à executar") || s.includes("a executar")) return "#ef4444";
-      if (s.includes("recalque")) return "#f59e0b";
-      if (s.includes("existente")) return "#6366f1";
-      if (s.includes("asfalto")) return "#0f172a";
-      if (s.includes("intertravado")) return "#0d9488";
-      if (s.includes("paralelepípedo")) return "#0284c7";
-      if (s.includes("executada")) return "#16a34a";
-      return "#64748b";
-    }
-
-    // Pop-up hierárquico: Camada Principal + Estratificação visíveis; Dados secundários recolhidos sob demanda
     function buildPopupHtml(props) {
       const isCondominial = String(props.OBSERVACAO || "").toLowerCase().includes("condominial");
       const primaryRows = [
         ["Contribuição (SEXTA)", `<strong>${props.SEXTA || "Não ligado"}</strong>`],
-        ["Estratificação (ACOMPANHAM)", `${props.ACOMPANHAM || "—"}${isCondominial ? " (Rede condominial)" : ""}`],
+        ["Estratificação (ACOMPANHAM)", `${props.ACOMPANHAM || "—"}${isCondominial ? " (Condominial)" : ""}`],
         ["Endereço / Imóvel", `${props.ENDERECO || "—"}, ${props.IMOVEL || "S/N"}`],
         ["Sub-bacia / Setor", `${props.SUB_BACIA || "—"} • Setor ${props.SETOR || "—"}`],
         ["Pendência (POS_PEND)", props.POS_PEND || "—"],
@@ -987,7 +1155,7 @@
         ["Benefício Inicial", props.BENEFICIO || "—"],
         ["Termo", props.TERMO || "—"],
         ["Destino Dejetos", props.DEST_DEJET || "—"],
-        ["Situação / Uso", `${props.SITUACAO_I || "—"} / ${props.USO_IMOV || "—"}`],
+        ["Ocupação / Uso", `${props.SITUACAO_I || "—"} / ${props.USO_IMOV || "—"}`],
         ["Entrevista / Tabulação", `${props.DATA_ENTRE || "—"} / ${props.DATA_TABUL || "—"}`],
         ["Satisfação Pós-Obra (8.)", props["8."] || "—"],
         ["Contato", getDisplayValue("CONTATO", props.CONTATO)],
@@ -995,14 +1163,14 @@
       ];
 
       return `
-        <div style="font-weight:700;font-size:0.86rem;color:#0f4c81;">
-          ${props.BAIRRO || "José Euclides"} — Imóvel ${props.IMOVEL || "S/N"}
+        <div style="font-weight:700;font-size:0.84rem;color:#0369a1;">
+          ${props.BAIRRO || "Lote"} — Imóvel ${props.IMOVEL || "S/N"}
         </div>
         <table class="popup-table">
           ${primaryRows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}
         </table>
         <details class="popup-details">
-          <summary>Ver ficha completa (Cadastro Social / Histórico / Pós-Obra)</summary>
+          <summary>Ficha completa (Cadastro / Histórico / Pós-Obra)</summary>
           <table class="popup-table">
             ${secondaryRows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}
           </table>
@@ -1010,55 +1178,125 @@
       `;
     }
 
+    // =========================================================================
+    // 6. CARREGAMENTO DE ARQUIVOS & IDENTIFICAÇÃO DO BAIRRO
+    // =========================================================================
+    function detectNeighborhoodName() {
+      const bairroCounts = new Map();
+      state.inqueritoFeatures.forEach((f) => {
+        const b = f.props?.BAIRRO;
+        if (b && String(b).trim()) {
+          const name = String(b).trim();
+          bairroCounts.set(name, (bairroCounts.get(name) || 0) + 1);
+        }
+      });
+
+      if (bairroCounts.size > 0) {
+        const topBairro = Array.from(bairroCounts.entries()).sort((a, b) => b[1] - a[1])[0][0];
+        document.getElementById("areaBadge").textContent = `Bairro: ${topBairro}`;
+        document.getElementById("appTitle").textContent = `SanearGIS — Bairro ${topBairro}`;
+      } else if (state.lotesFileName || state.redeFileName) {
+        const refName = (state.lotesFileName || state.redeFileName).replace(/\.(geo)?json$/i, "");
+        document.getElementById("areaBadge").textContent = `Base: ${refName}`;
+      } else {
+        document.getElementById("areaBadge").textContent = "Nenhum bairro carregado";
+        document.getElementById("appTitle").textContent = "SanearGIS — Monitoramento de Esgotamento Sanitário";
+      }
+    }
+
+    function updateEmptyOverlayVisibility() {
+      const hasAnyData = state.inqueritoFeatures.length > 0 || state.redeFeatures.length > 0;
+      document.getElementById("emptyOverlay").classList.toggle("hidden", hasAnyData);
+      document.getElementById("mapLegend").style.display = state.inqueritoFeatures.length > 0 ? "block" : "none";
+    }
+
+    function loadInqueritoGeoJson(json, fileName) {
+      state.lotesFileName = fileName;
+      state.quickLayerValueFilter = "";
+      state.inqueritoFeatures = (json.features || []).map((f, idx) => ({
+        _uid: idx,
+        props: f.properties || {},
+        leafletGeom: reprojectGeometry(f.geometry)
+      }));
+
+      document.getElementById("dotLotes").classList.add("loaded");
+      document.getElementById("metaLotes").textContent = `${fileName} (${state.inqueritoFeatures.length} lotes)`;
+
+      detectNeighborhoodName();
+      populateFilters();
+      updateEmptyOverlayVisibility();
+      renderAll();
+      fitMapToData();
+    }
+
+    function loadRedeGeoJson(json, fileName) {
+      state.redeFileName = fileName;
+      state.redeFeatures = (json.features || []).map((f, idx) => ({
+        _uid: idx,
+        props: f.properties || {},
+        lengthMeters: calcUtmLineLengthMeters(f.geometry),
+        leafletGeom: reprojectGeometry(f.geometry)
+      }));
+
+      document.getElementById("dotRede").classList.add("loaded");
+      document.getElementById("metaRede").textContent = `${fileName} (${state.redeFeatures.length} trechos)`;
+
+      detectNeighborhoodName();
+      populateFilters();
+      updateEmptyOverlayVisibility();
+      renderAll();
+      fitMapToData();
+    }
+
     function populateFilters() {
-      const getValuesForCol = (items, colKey) => {
+      const getUnique = (items, key) => {
         const set = new Set();
         let hasEmpty = false;
         items.forEach((it) => {
-          const v = it.props ? it.props[colKey] : null;
+          const v = it.props ? it.props[key] : null;
           if (v === null || v === undefined || String(v).trim() === "") hasEmpty = true;
           else set.add(String(v).trim());
         });
-        const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, "pt-BR"));
-        if (hasEmpty) sorted.push("__EMPTY__");
-        return sorted;
+        const list = Array.from(set).sort((a, b) => a.localeCompare(b, "pt-BR"));
+        if (hasEmpty && items.length > 0) list.push("__EMPTY__");
+        return list;
       };
 
-      const fill = (id, vals, emptyLabel = "(Vazio / Não preenchido)") => {
+      const fill = (id, list, emptyText = "(Vazio / Não preenchido)") => {
         const el = document.getElementById(id);
         const cur = el.value;
-        el.innerHTML = `<option value="">Todos</option>` + vals.map((v) =>
-          v === "__EMPTY__" ? `<option value="__EMPTY__">${emptyLabel}</option>` : `<option value="${v}">${v}</option>`
+        el.innerHTML = `<option value="">Todos</option>` + list.map((v) =>
+          v === "__EMPTY__" ? `<option value="__EMPTY__">${emptyText}</option>` : `<option value="${v}">${v}</option>`
         ).join("");
-        if (vals.includes(cur)) el.value = cur;
+        if (list.includes(cur)) el.value = cur;
       };
 
-      fill("filterSexta", getValuesForCol(state.inqueritoFeatures, "SEXTA"), "(Não ligado / Sem registro)");
-      fill("filterAcompanham", getValuesForCol(state.inqueritoFeatures, "ACOMPANHAM"));
-      fill("filterPosPend", getValuesForCol(state.inqueritoFeatures, "POS_PEND"));
-      fill("filterBacia", getValuesForCol(state.inqueritoFeatures, "SUB_BACIA"));
-      fill("filterSetor", getValuesForCol(state.inqueritoFeatures, "SETOR"));
-      fill("filterSupervisao", getValuesForCol(state.redeFeatures, "SUPERVISAO"));
+      fill("filterBacia", getUnique(state.inqueritoFeatures, "SUB_BACIA"));
+      fill("filterSetor", getUnique(state.inqueritoFeatures, "SETOR"));
+      fill("filterSexta", getUnique(state.inqueritoFeatures, "SEXTA"), "(Não ligado / Sem registro)");
+      fill("filterAcompanham", getUnique(state.inqueritoFeatures, "ACOMPANHAM"));
+      fill("filterPosPend", getUnique(state.inqueritoFeatures, "POS_PEND"));
+      fill("filterSupervisao", getUnique(state.redeFeatures, "SUPERVISAO"));
     }
 
-    function matchColFilter(propVal, filterVal) {
+    function matchFilter(rawVal, filterVal) {
       if (!filterVal) return true;
-      const isEmpty = propVal === null || propVal === undefined || String(propVal).trim() === "";
+      const isEmpty = rawVal === null || rawVal === undefined || String(rawVal).trim() === "";
       if (filterVal === "__EMPTY__") return isEmpty;
-      return !isEmpty && String(propVal).trim() === filterVal;
+      return !isEmpty && String(rawVal).trim() === filterVal;
     }
 
     function getFilteredData() {
       const f = state.filters;
       const q = f.busca.trim().toLowerCase();
 
-      const lotes = state.inqueritoFeatures.filter((item) => {
+      const baseLotes = state.inqueritoFeatures.filter((item) => {
         const p = item.props;
-        if (!matchColFilter(p.SEXTA, f.sexta)) return false;
-        if (!matchColFilter(p.ACOMPANHAM, f.acompanham)) return false;
-        if (!matchColFilter(p.POS_PEND, f.posPend)) return false;
-        if (!matchColFilter(p.SUB_BACIA, f.bacia)) return false;
-        if (!matchColFilter(p.SETOR, f.setor)) return false;
+        if (!matchFilter(p.SUB_BACIA, f.bacia)) return false;
+        if (!matchFilter(p.SETOR, f.setor)) return false;
+        if (!matchFilter(p.SEXTA, f.sexta)) return false;
+        if (!matchFilter(p.ACOMPANHAM, f.acompanham)) return false;
+        if (!matchFilter(p.POS_PEND, f.posPend)) return false;
         if (q) {
           const hay = `${p.ENDERECO || ""} ${p.IMOVEL || ""} ${p.N_CADASTRO || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -1066,176 +1304,163 @@
         return true;
       });
 
+      const lotesVisiveis = state.quickLayerValueFilter
+        ? baseLotes.filter((item) => getStrictValue(item.props, state.activeLayerKey) === state.quickLayerValueFilter)
+        : baseLotes;
+
       const trechos = state.redeFeatures.filter((item) => {
         const p = item.props;
-        if (!matchColFilter(p.SUPERVISAO, f.supervisao)) return false;
+        if (!matchFilter(p.SUPERVISAO, f.supervisao)) return false;
         return true;
       });
 
-      return { lotes, trechos };
+      return { baseLotes, lotesVisiveis, trechos };
     }
 
-    function countStrictColumn(lotes, colKey) {
-      const counts = new Map();
-      lotes.forEach((l) => {
-        const val = getStrictColumnValue(l.props, colKey);
-        counts.set(val, (counts.get(val) || 0) + 1);
-      });
-      return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
-    }
-
-    function syncQuickPills() {
-      document.querySelectorAll(".quick-pill").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.col === state.mapColumn);
-      });
-    }
-
+    // =========================================================================
+    // 7. RENDERIZAÇÃO SINCRONIZADA
+    // =========================================================================
     function renderAll() {
-      const { lotes, trechos } = getFilteredData();
-      const mapColDef = ALL_COLUMNS.find((c) => c.key === state.mapColumn) || ALL_COLUMNS[0];
+      const { baseLotes, lotesVisiveis, trechos } = getFilteredData();
+      const layerDef = ALL_LAYERS.find((l) => l.key === state.activeLayerKey) || ALL_LAYERS[0];
 
-      syncQuickPills();
-      document.getElementById("mapModeTitle").textContent = `Mapa Temático — ${mapColDef.label}`;
-      document.getElementById("layerDescription").textContent = mapColDef.desc;
-      document.getElementById("mapCounter").textContent = `${lotes.length} lotes • ${trechos.length} trechos`;
+      document.getElementById("activeLayerDesc").textContent = layerDef.desc;
+      document.getElementById("mainChartTitle").textContent = layerDef.label;
+      document.getElementById("legendLayerTitle").textContent = layerDef.key;
 
-      // KPIs Hierárquicos
-      const totalLotes = lotes.length;
-      const ligadosRede = lotes.filter((l) => String(l.props.SEXTA || "").trim() === "Imóveis ligados já a rede").length;
-      const intraExec = lotes.filter((l) => String(l.props.ACOMPANHAM || "").trim() === "Ligação intradomiciliar executada").length;
-      const predialExec = lotes.filter((l) => String(l.props.ACOMPANHAM || "").trim() === "Ligação predial executada").length;
-      const condominialObs = lotes.filter((l) => String(l.props.OBSERVACAO || "").toLowerCase().includes("condominial")).length;
+      // Contagem da camada ativa sobre baseLotes (para manter barras e cores fixas mesmo ao destacar 1 categoria)
+      const countsMap = new Map();
+      baseLotes.forEach((l) => {
+        const v = getStrictValue(l.props, state.activeLayerKey);
+        countsMap.set(v, (countsMap.get(v) || 0) + 1);
+      });
+      const sortedCounts = Array.from(countsMap.entries()).sort((a, b) => b[1] - a[1]);
+      const colorMap = new Map();
+      sortedCounts.forEach(([val], i) => colorMap.set(val, getColor(val, i)));
 
-      const pendentes = lotes.filter((l) => {
+      // KPIs
+      const totalBase = baseLotes.length;
+      const ligados = baseLotes.filter((l) => String(l.props.SEXTA || "").trim() === "Imóveis ligados já a rede").length;
+      const intra = baseLotes.filter((l) => String(l.props.ACOMPANHAM || "").trim() === "Ligação intradomiciliar executada").length;
+      const predial = baseLotes.filter((l) => String(l.props.ACOMPANHAM || "").trim() === "Ligação predial executada").length;
+      const pend = baseLotes.filter((l) => {
         const ac = String(l.props.ACOMPANHAM || "").toLowerCase();
         return ac.includes("pendente") || ac.includes("desnível") || ac.includes("recusa");
       }).length;
 
-      const naoEdificados = lotes.filter((l) => {
-        const pp = String(l.props.POS_PEND || "").toUpperCase();
-        const ben = String(l.props.BENEFICIO || "").toUpperCase();
-        return pp.includes("TERRENO") || pp.includes("AUSENTE") || ben.includes("TERRENO") || ben.includes("AUSENTE") || ben.includes("FECHADA");
-      }).length;
+      const trechosTub = trechos.filter((t) => !String(t.props.STATUS || "").toLowerCase().includes("divisor"));
+      const metrosTub = trechosTub.reduce((acc, t) => acc + t.lengthMeters, 0);
 
-      const trechosSemDivisor = trechos.filter((t) => !String(t.props.STATUS || "").toLowerCase().includes("divisor"));
-      const metrosTubulacao = trechosSemDivisor.reduce((acc, t) => acc + t.lengthMeters, 0);
+      document.getElementById("kpiLigados").textContent = ligados;
+      document.getElementById("kpiLigadosPct").textContent = totalBase > 0 ? `${((ligados / totalBase) * 100).toFixed(1)}% de ${totalBase} lotes` : "0% dos lotes";
+      document.getElementById("kpiIntraPredial").textContent = `${intra} / ${predial}`;
+      document.getElementById("kpiPendentes").textContent = pend;
+      document.getElementById("kpiRedeMetros").textContent = `${metrosTub.toFixed(1)} m`;
+      document.getElementById("kpiRedeTrechos").textContent = `${trechosTub.length} trechos (sem divisor)`;
 
-      document.getElementById("kpiLigadosRede").textContent = ligadosRede;
-      document.getElementById("kpiPctLigados").textContent = totalLotes > 0
-        ? `${((ligadosRede / totalLotes) * 100).toFixed(1)}% de ${totalLotes} lotes filtrados`
-        : "0 lotes filtrados";
-      document.getElementById("kpiIntraPredial").textContent = `${intraExec} / ${predialExec}`;
-      document.getElementById("kpiCondominialNote").textContent = condominialObs > 0
-        ? `Inclui ${condominialObs} c/ rede condominial na obs.`
-        : "Estratificação em ACOMPANHAM";
-      document.getElementById("kpiPendentes").textContent = pendentes;
-      document.getElementById("kpiNaoEdificados").textContent = naoEdificados;
-      document.getElementById("kpiMetrosRede").textContent = `${metrosTubulacao.toFixed(1)} m`;
-      document.getElementById("kpiSubRede").textContent = `${trechosSemDivisor.length} trechos de tubulação`;
-
-      // Pintura do mapa pela coluna exata selecionada
-      const mapCounts = countStrictColumn(lotes, state.mapColumn);
-      const mapColorMap = new Map();
-      mapCounts.forEach(([val], i) => mapColorMap.set(val, getColorForValue(val, i)));
-
+      // Atualiza Mapa Lotes (mesmas cores do gráfico!)
       inqueritoLayerGroup.clearLayers();
       inqueritoLayerGroup.addData({
         type: "FeatureCollection",
-        features: lotes.map((l) => ({ type: "Feature", properties: l.props, geometry: l.leafletGeom }))
+        features: lotesVisiveis.map((l) => ({ type: "Feature", properties: l.props, geometry: l.leafletGeom }))
       });
       inqueritoLayerGroup.setStyle((feature) => {
-        const val = getStrictColumnValue(feature.properties, state.mapColumn);
+        const val = getStrictValue(feature.properties, state.activeLayerKey);
         const isEmpty = val === "Vazio / Não preenchido" || val === "Não ligado / Sem registro";
         return {
           color: "#1e293b",
-          weight: 1.2,
-          fillColor: mapColorMap.get(val) || "#cbd5e1",
-          fillOpacity: isEmpty ? 0.3 : 0.8
+          weight: 1.1,
+          fillColor: colorMap.get(val) || "#cbd5e1",
+          fillOpacity: isEmpty ? 0.28 : 0.82
         };
       });
 
-      // Rede no mapa
+      // Atualiza Mapa Rede
       redeLayerGroup.clearLayers();
-      redeLayerGroup.addData({
-        type: "FeatureCollection",
-        features: trechos.map((t) => ({ type: "Feature", properties: { ...t.props, _lengthMeters: t.lengthMeters }, geometry: t.leafletGeom }))
+      if (state.showRedeOnMap) {
+        redeLayerGroup.addData({
+          type: "FeatureCollection",
+          features: trechos.map((t) => ({ type: "Feature", properties: { ...t.props, _lengthMeters: t.lengthMeters }, geometry: t.leafletGeom }))
+        });
+        redeLayerGroup.setStyle((feature) => {
+          const st = String(feature.properties?.STATUS || "");
+          const isDiv = st.toLowerCase().includes("divisor");
+          return {
+            color: colorForRede(st),
+            weight: isDiv ? 2.5 : 3.8,
+            dashArray: st.toLowerCase().includes("executar") || isDiv ? "6,6" : null,
+            opacity: 0.9
+          };
+        });
+      }
+
+      // Atualiza Legenda Interativa do Mapa
+      const legendList = document.getElementById("legendList");
+      legendList.innerHTML = sortedCounts.map(([val, cnt]) => {
+        const isSelected = state.quickLayerValueFilter === val;
+        const opacity = state.quickLayerValueFilter && !isSelected ? "0.45" : "1";
+        return `
+          <div class="legend-row" data-val="${val.replace(/"/g, "&quot;")}" style="opacity:${opacity};${isSelected ? "background:#e0f2fe;font-weight:700;" : ""}">
+            <div class="legend-left">
+              <span class="dot-swatch" style="background:${colorMap.get(val)}"></span>
+              <span title="${val}">${val}</span>
+            </div>
+            <span class="legend-count">${cnt}</span>
+          </div>
+        `;
+      }).join("");
+
+      legendList.querySelectorAll(".legend-row").forEach((row) => {
+        row.addEventListener("click", () => {
+          const val = row.getAttribute("data-val");
+          state.quickLayerValueFilter = state.quickLayerValueFilter === val ? "" : val;
+          renderAll();
+        });
       });
-      redeLayerGroup.setStyle((feature) => {
-        const st = String(feature.properties?.STATUS || "");
-        const isDiv = st.toLowerCase().includes("divisor");
-        return {
-          color: colorForRede(st),
-          weight: isDiv ? 2.5 : 4,
-          dashArray: st.toLowerCase().includes("executar") || isDiv ? "6,6" : null,
-          opacity: 0.92
-        };
+
+      // Atualiza Gráfico Sincronizado (mesmas cores do mapa!)
+      chartSyncLayer.data.labels = sortedCounts.map(([k]) => k);
+      chartSyncLayer.data.datasets[0].data = sortedCounts.map(([, v]) => v);
+      chartSyncLayer.data.datasets[0].backgroundColor = sortedCounts.map(([k]) => {
+        const c = colorMap.get(k);
+        if (!state.quickLayerValueFilter || state.quickLayerValueFilter === k) return c;
+        return c + "55";
       });
+      chartSyncLayer.update();
 
-      // Legenda
-      const legendEl = document.getElementById("legendItems");
-      const loteLegend = mapCounts.map(([val, cnt]) =>
-        `<span class="legend-item"><span class="swatch" style="background:${mapColorMap.get(val)}"></span>${val} (${cnt})</span>`
-      );
-      const redeStatuses = Array.from(new Set(trechos.map((t) => t.props.STATUS || "Não informado")));
-      const redeLegend = redeStatuses.map((st) =>
-        `<span class="legend-item"><span class="swatch-line" style="background:${colorForRede(st)}"></span>${st}</span>`
-      );
-      legendEl.innerHTML = [...loteLegend, ...redeLegend].join("");
-
-      // Gráfico 1
-      const c1Data = countStrictColumn(lotes, state.chart1Column);
-      document.getElementById("chart1Title").textContent = `Gráfico 1 — Coluna ${state.chart1Column}`;
-      chart1.data.labels = c1Data.map(([k]) => k);
-      chart1.data.datasets[0].data = c1Data.map(([, v]) => v);
-      chart1.data.datasets[0].backgroundColor = c1Data.map(([k], i) => getColorForValue(k, i));
-      chart1.update();
-
-      // Gráfico 2
-      const c2Data = countStrictColumn(lotes, state.chart2Column);
-      document.getElementById("chart2Title").textContent = `Gráfico 2 — Coluna ${state.chart2Column}`;
-      chart2.data.labels = c2Data.map(([k]) => k);
-      chart2.data.datasets[0].data = c2Data.map(([, v]) => v);
-      chart2.data.datasets[0].backgroundColor = c2Data.map(([k], i) => getColorForValue(k, i));
-      chart2.update();
-
-      // Gráfico 3 (Rede)
-      const redeForChart = state.includeDivisor ? trechos : trechosSemDivisor;
+      // Atualiza Gráfico da Rede Coletora
+      const redeChartItems = state.includeDivisor ? trechos : trechosTub;
       const metersMap = new Map();
-      redeForChart.forEach((t) => {
-        const k = String(t.props.STATUS || "Não informado").trim();
-        metersMap.set(k, (metersMap.get(k) || 0) + t.lengthMeters);
+      redeChartItems.forEach((t) => {
+        const st = String(t.props.STATUS || "Não informado").trim();
+        metersMap.set(st, (metersMap.get(st) || 0) + t.lengthMeters);
       });
       const redeSorted = Array.from(metersMap.entries()).sort((a, b) => b[1] - a[1]);
-      chart3.data.labels = redeSorted.map(([k]) => k.replace(/^\(+|\)+$/g, ""));
-      chart3.data.datasets[0].data = redeSorted.map(([, v]) => Number(v.toFixed(1)));
-      chart3.data.datasets[0].backgroundColor = redeSorted.map(([k]) => colorForRede(k));
-      chart3.update();
+      chartRede.data.labels = redeSorted.map(([k]) => k.replace(/^\(+|\)+$/g, ""));
+      chartRede.data.datasets[0].data = redeSorted.map(([, v]) => Number(v.toFixed(1)));
+      chartRede.data.datasets[0].backgroundColor = redeSorted.map(([k]) => colorForRede(k));
+      chartRede.update();
 
-      renderTable(lotes);
+      // Atualiza Tabela na Gaveta
+      renderTable(lotesVisiveis);
     }
 
     function renderTable(lotes) {
-      const headRow = document.getElementById("tableHeadRow");
-      const tbody = document.getElementById("tableBody");
-      document.getElementById("tableCount").textContent = `Exibindo ${lotes.length} registros`;
-
-      // Tabela principal enxuta: só o essencial da operação (demais dados ficam na ficha sob demanda)
-      const cols = [
-        "SEXTA", "ACOMPANHAM", "POS_PEND", "ENDERECO", "IMOVEL", "SUB_BACIA", "SETOR", "DESNIVEL", "DRENAGEM_C"
-      ];
-
-      headRow.innerHTML = cols.map((c) => `<th>${c}</th>`).join("");
-      tbody.innerHTML = lotes.map((l) => `
+      document.getElementById("drawerCount").textContent = `${lotes.length} registros`;
+      const cols = ["SEXTA", "ACOMPANHAM", "POS_PEND", "ENDERECO", "IMOVEL", "SUB_BACIA", "SETOR", "DESNIVEL", "DRENAGEM_C"];
+      document.getElementById("tableHeadRow").innerHTML = cols.map((c) => `<th>${c}</th>`).join("");
+      document.getElementById("tableBody").innerHTML = lotes.map((l) => `
         <tr data-uid="${l._uid}">
           ${cols.map((c) => `<td>${getDisplayValue(c, l.props[c])}</td>`).join("")}
         </tr>
       `).join("");
 
-      tbody.querySelectorAll("tr").forEach((tr) => {
+      document.querySelectorAll("#tableBody tr").forEach((tr) => {
         tr.addEventListener("click", () => {
           const uid = Number(tr.getAttribute("data-uid"));
           const target = state.inqueritoFeatures.find((x) => x._uid === uid);
           if (!target) return;
+          document.getElementById("tableDrawer").classList.remove("open");
           const bounds = L.geoJSON(target.leafletGeom).getBounds();
           if (bounds.isValid()) {
             map.fitBounds(bounds, { maxZoom: 19, padding: [40, 40] });
@@ -1246,72 +1471,76 @@
     }
 
     function fitMapToData() {
-      const group = L.featureGroup([inqueritoLayerGroup, redeLayerGroup]);
-      if (group.getLayers().length > 0 && group.getBounds().isValid()) {
-        map.fitBounds(group.getBounds(), { padding: [24, 24] });
+      const layers = [];
+      if (inqueritoLayerGroup.getLayers().length > 0) layers.push(inqueritoLayerGroup);
+      if (redeLayerGroup.getLayers().length > 0) layers.push(redeLayerGroup);
+      if (layers.length > 0) {
+        const group = L.featureGroup(layers);
+        if (group.getBounds().isValid()) map.fitBounds(group.getBounds(), { padding: [28, 28] });
       }
     }
 
-    // Eventos
-    document.getElementById("btnPrivacyMode").addEventListener("click", () => {
-      state.privacyMode = !state.privacyMode;
-      const btn = document.getElementById("btnPrivacyMode");
-      const icon = document.getElementById("privacyIcon");
-      const label = document.getElementById("privacyLabel");
-      const banner = document.getElementById("privacyBanner");
-
-      if (state.privacyMode) {
-        btn.classList.add("btn-privacy-active");
-        icon.textContent = "🔒";
-        label.textContent = "Modo Apresentação / Anonimizado: ATIVO";
-        banner.classList.add("visible");
-      } else {
-        btn.classList.remove("btn-privacy-active");
-        icon.textContent = "🔓";
-        label.textContent = "Modo Apresentação / Anonimizado: DESATIVADO";
-        banner.classList.remove("visible");
-      }
-      renderAll();
-    });
-
-    document.getElementById("selectMapColumn").addEventListener("change", (e) => {
-      state.mapColumn = e.target.value;
-      renderAll();
-    });
-
-    document.querySelectorAll(".quick-pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.mapColumn = btn.dataset.col;
-        document.getElementById("selectMapColumn").value = state.mapColumn;
-        renderAll();
+    // =========================================================================
+    // 8. EVENTOS DA INTERFACE
+    // =========================================================================
+    function handleFileUpload(fileInput, loaderFn) {
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            loaderFn(parsed, file.name);
+          } catch (err) {
+            alert("Arquivo GeoJSON inválido: " + err.message);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
       });
-    });
+    }
 
-    document.getElementById("selectChart1Col").addEventListener("change", (e) => {
-      state.chart1Column = e.target.value;
+    handleFileUpload(document.getElementById("inputInquerito"), loadInqueritoGeoJson);
+    handleFileUpload(document.getElementById("modalInputLotes"), loadInqueritoGeoJson);
+    handleFileUpload(document.getElementById("inputRede"), loadRedeGeoJson);
+    handleFileUpload(document.getElementById("modalInputRede"), loadRedeGeoJson);
+
+    document.getElementById("selectActiveLayer").addEventListener("change", (e) => {
+      state.activeLayerKey = e.target.value;
+      state.quickLayerValueFilter = "";
       renderAll();
     });
 
-    document.getElementById("selectChart2Col").addEventListener("change", (e) => {
-      state.chart2Column = e.target.value;
+    document.getElementById("chkShowRede").addEventListener("change", (e) => {
+      state.showRedeOnMap = e.target.checked;
       renderAll();
     });
 
-    document.getElementById("chkIncludeDivisor").addEventListener("change", (e) => {
+    document.getElementById("chkDivisor").addEventListener("change", (e) => {
       state.includeDivisor = e.target.checked;
       renderAll();
     });
 
-    const filterBindings = {
+    document.getElementById("btnPrivacyMode").addEventListener("click", () => {
+      state.privacyMode = !state.privacyMode;
+      const btn = document.getElementById("btnPrivacyMode");
+      document.getElementById("privacyIcon").textContent = state.privacyMode ? "🔒" : "🔓";
+      document.getElementById("privacyText").textContent = state.privacyMode ? "Modo Anonimizado: ON" : "Modo Anonimizado: OFF";
+      btn.classList.toggle("btn-privacy-on", state.privacyMode);
+      renderAll();
+    });
+
+    const filterMap = {
+      filterBacia: "bacia",
+      filterSetor: "setor",
       filterSexta: "sexta",
       filterAcompanham: "acompanham",
       filterPosPend: "posPend",
-      filterBacia: "bacia",
-      filterSetor: "setor",
       filterSupervisao: "supervisao"
     };
 
-    Object.entries(filterBindings).forEach(([id, key]) => {
+    Object.entries(filterMap).forEach(([id, key]) => {
       document.getElementById(id).addEventListener("change", (e) => {
         state.filters[key] = e.target.value;
         renderAll();
@@ -1323,51 +1552,45 @@
       renderAll();
     });
 
-    document.getElementById("btnClearFilters").addEventListener("click", () => {
-      state.filters = { sexta: "", acompanham: "", posPend: "", bacia: "", setor: "", supervisao: "", busca: "" };
-      Object.keys(filterBindings).forEach((id) => { document.getElementById(id).value = ""; });
+    document.getElementById("btnResetFilters").addEventListener("click", () => {
+      state.filters = { bacia: "", setor: "", sexta: "", acompanham: "", posPend: "", supervisao: "", busca: "" };
+      state.quickLayerValueFilter = "";
+      Object.keys(filterMap).forEach((id) => { document.getElementById(id).value = ""; });
       document.getElementById("filterBusca").value = "";
       renderAll();
     });
 
     document.getElementById("btnFitBounds").addEventListener("click", fitMapToData);
-    document.getElementById("btnLoadSample").addEventListener("click", () => {
-      state.rawInquerito = SAMPLE_INQUERITO;
-      state.rawRede = SAMPLE_REDE;
-      document.getElementById("datasetInfo").textContent = "Amostra demonstrativa carregada";
-      buildProcessedData();
+
+    document.getElementById("btnClearAllData").addEventListener("click", () => {
+      state.lotesFileName = "";
+      state.redeFileName = "";
+      state.inqueritoFeatures = [];
+      state.redeFeatures = [];
+      state.quickLayerValueFilter = "";
+      document.getElementById("dotLotes").classList.remove("loaded");
+      document.getElementById("dotRede").classList.remove("loaded");
+      document.getElementById("metaLotes").textContent = "Nenhum arquivo carregado";
+      document.getElementById("metaRede").textContent = "Nenhum arquivo carregado";
+      inqueritoLayerGroup.clearLayers();
+      redeLayerGroup.clearLayers();
+      detectNeighborhoodName();
+      populateFilters();
+      updateEmptyOverlayVisibility();
+      renderAll();
     });
 
-    function readGeoJsonFile(file, cb) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try { cb(JSON.parse(ev.target.result)); }
-        catch (err) { alert("Erro ao ler GeoJSON: " + err.message); }
-      };
-      reader.readAsText(file);
-    }
-
-    document.getElementById("inputInquerito").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      readGeoJsonFile(file, (json) => {
-        state.rawInquerito = json;
-        document.getElementById("datasetInfo").textContent = `Lotes: ${file.name}`;
-        buildProcessedData();
-      });
+    document.getElementById("btnOpenTable").addEventListener("click", () => {
+      document.getElementById("tableDrawer").classList.add("open");
     });
 
-    document.getElementById("inputRede").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      readGeoJsonFile(file, (json) => {
-        state.rawRede = json;
-        document.getElementById("datasetInfo").textContent = `Rede: ${file.name}`;
-        buildProcessedData();
-      });
+    document.getElementById("btnCloseTable").addEventListener("click", () => {
+      document.getElementById("tableDrawer").classList.remove("open");
     });
 
-    buildProcessedData();
+    document.getElementById("tableDrawer").addEventListener("click", (e) => {
+      if (e.target.id === "tableDrawer") document.getElementById("tableDrawer").classList.remove("open");
+    });
   </script>
 </body>
 </html>
