@@ -53,7 +53,6 @@
       overflow: hidden;
     }
 
-    /* TOPBAR IDENTIDADE VISUAL */
     .topbar {
       height: 60px;
       background: linear-gradient(90deg, var(--navy-950) 0%, var(--navy-900) 55%, var(--navy-800) 100%);
@@ -114,7 +113,6 @@
       margin-top: 1px;
     }
 
-    /* SELETOR CENTRAL: APRESENTAÇÃO VS. FISCALIZAÇÃO */
     .profile-switch {
       background: rgba(6, 17, 31, 0.7);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -178,7 +176,6 @@
       color: #fde68a;
     }
 
-    /* WORKSPACE 3 COLUNAS */
     .workspace {
       flex: 1;
       display: grid;
@@ -191,7 +188,6 @@
       .workspace { grid-template-columns: 280px 1fr 350px; }
     }
 
-    /* PAINEL ESQUERDO */
     .pane-left {
       background: var(--surface);
       border-right: 1px solid var(--slate-200);
@@ -342,7 +338,6 @@
     }
     .btn-reset-filters:hover { background: var(--slate-200); }
 
-    /* MAPA CENTRAL */
     .map-stage {
       position: relative;
       height: 100%;
@@ -356,7 +351,6 @@
       z-index: 1;
     }
 
-    /* OVERLAY NEUTRO INICIAL */
     .empty-backdrop {
       position: absolute;
       inset: 0;
@@ -428,7 +422,6 @@
       border-radius: 9px;
     }
 
-    /* LEGENDA SINCRONIZADA */
     .floating-legend {
       position: absolute;
       bottom: 20px;
@@ -494,7 +487,6 @@
       color: var(--slate-500);
     }
 
-    /* PAINEL DIREITO: ANALYTICS & AUDITORIA */
     .pane-right {
       background: var(--surface);
       border-left: 1px solid var(--slate-200);
@@ -580,7 +572,6 @@
     .chart-box-main { position: relative; height: 225px; }
     .chart-box-rede { position: relative; height: 155px; }
 
-    /* AUDITORIA DO FISCAL (SOMENTE NO MODO FISCALIZAÇÃO) */
     .audit-panel {
       display: none;
       flex-direction: column;
@@ -612,7 +603,6 @@
       border-radius: 999px;
     }
 
-    /* GAVETA DE TABELA */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -653,7 +643,6 @@
     th { background: var(--slate-100); font-weight: 700; color: var(--slate-700); position: sticky; top: 0; z-index: 2; }
     tr:hover td { background: var(--sky-100); cursor: pointer; }
 
-    /* POPUP */
     .popup-table { border-collapse: collapse; width: 100%; font-size: 0.74rem; margin-top: 6px; }
     .popup-table td { padding: 3px 5px; border-bottom: 1px solid #e2e8f0; white-space: normal; }
     .popup-table td:first-child { font-weight: 700; color: var(--slate-700); width: 42%; }
@@ -663,7 +652,6 @@
 </head>
 <body>
 
-  <!-- TOPBAR -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">SG</div>
@@ -676,7 +664,6 @@
       </div>
     </div>
 
-    <!-- MODO APRESENTAÇÃO (RESULTADOS POSITIVOS/LIMPOS) VS. MODO FISCALIZAÇÃO (AUDITORIA DE ERROS) -->
     <div class="profile-switch" role="group" aria-label="Perfil de uso">
       <button id="btnModePresentation" class="profile-btn active-presentation" type="button">
         ✦ Modo Apresentação
@@ -698,10 +685,8 @@
     </div>
   </header>
 
-  <!-- WORKSPACE 3 COLUNAS -->
   <div class="workspace">
 
-    <!-- ESQUERDA: ARQUIVOS, CAMADA ATIVA E FILTROS -->
     <aside class="pane-left">
 
       <div>
@@ -795,11 +780,9 @@
 
     </aside>
 
-    <!-- CENTRO: MAPA -->
     <main class="map-stage">
       <div id="map"></div>
 
-      <!-- OVERLAY INICIAL SEM DADOS NA MEMÓRIA -->
       <div id="emptyOverlay" class="empty-backdrop">
         <div class="upload-card">
           <h2>Abrir Base Georreferenciada do Bairro</h2>
@@ -827,7 +810,6 @@
         </div>
       </div>
 
-      <!-- LEGENDA SINCRONIZADA -->
       <div id="floatingLegend" class="floating-legend" style="display:none;">
         <div class="legend-head">
           <span id="legendTitle">Legenda</span>
@@ -837,7 +819,6 @@
       </div>
     </main>
 
-    <!-- DIREITA: INDICADORES, GRÁFICO SINCRONIZADO E AUDITORIA DO FISCAL -->
     <aside class="pane-right">
 
       <div id="modeBanner" class="mode-banner presentation">
@@ -867,7 +848,6 @@
         </div>
       </div>
 
-      <!-- AUDITORIA DE CONSISTÊNCIA (APENAS NO MODO FISCALIZAÇÃO) -->
       <div id="auditPanel" class="card-panel audit-panel">
         <div class="card-panel-title">
           <span>🛠️ Checklist de Auditoria do Fiscal</span>
@@ -879,7 +859,6 @@
         <div id="auditList"></div>
       </div>
 
-      <!-- GRÁFICO PRINCIPAL SINCRONIZADO COM A CAMADA ATIVA -->
       <div class="card-panel">
         <div class="card-panel-title">
           <span id="chartMainTitle">Camada Ativa no Mapa</span>
@@ -892,7 +871,6 @@
         </div>
       </div>
 
-      <!-- GRÁFICO DA REDE COLETORA -->
       <div class="card-panel">
         <div class="card-panel-title">
           <span>Rede Coletora por Status (m)</span>
@@ -908,7 +886,6 @@
     </aside>
   </div>
 
-  <!-- GAVETA DE TABELA -->
   <div id="drawerBackdrop" class="drawer-backdrop">
     <div class="drawer-sheet">
       <div class="drawer-top">
@@ -927,15 +904,11 @@
     </div>
   </div>
 
-  <!-- CDN Scripts -->
   <script src="https://unpkg.com/proj4@2.11.0/dist/proj4.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <script>
-    // =========================================================================
-    // 1. SIRGAS 2000 / UTM ZONA 24S (EPSG:31984) & MÉTRICA
-    // =========================================================================
     proj4.defs("EPSG:31984", "+proj=utm +zone=24 +south +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs");
 
     function reprojectCoord(coord) {
@@ -966,9 +939,6 @@
       return sum;
     }
 
-    // =========================================================================
-    // 2. CAMADAS (SEM PÓS-OBRA/PÓS-SPIN ABANDONADA)
-    // =========================================================================
     const LAYERS = [
       {
         group: "Camada Principal & Estratificação",
@@ -1033,15 +1003,12 @@
 
     const PALETTE = ["#0284c7", "#0d9488", "#7c3aed", "#d97706", "#e11d48", "#2563eb", "#059669", "#4f46e5"];
 
-    // =========================================================================
-    // 3. ESTADO ZERO DADOS NA MEMÓRIA
-    // =========================================================================
     let state = {
       lotesFile: "",
       redeFile: "",
       lotes: [],
       rede: [],
-      mode: "presentation", // "presentation" | "fiscal"
+      mode: "presentation",
       activeLayer: "SEXTA",
       quickFilterVal: "",
       auditFilterKey: "",
@@ -1107,9 +1074,6 @@
       return "#64748b";
     }
 
-    // =========================================================================
-    // 4. REGRAS DE INCONSISTÊNCIA (USADAS NO MODO FISCALIZAÇÃO)
-    // =========================================================================
     const AUDIT_CHECKS = [
       {
         id: "ligado_com_pendencia",
@@ -1137,9 +1101,6 @@
       }
     ];
 
-    // =========================================================================
-    // 5. MAPA & GRÁFICOS
-    // =========================================================================
     const map = L.map("map", { zoomControl: true, maxZoom: 21 }).setView([-3.68, -40.35], 15);
 
     const osmBase = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -1256,26 +1217,26 @@
       `;
     }
 
-    // =========================================================================
-    // 6. CARREGAMENTO DE ARQUIVOS & FILTROS
-    // =========================================================================
     function updateAreaTitle() {
       const counts = new Map();
       state.lotes.forEach((f) => {
         const b = f.props?.BAIRRO;
         if (b && String(b).trim()) counts.set(String(b).trim(), (counts.get(String(b).trim()) || 0) + 1);
       });
+      const titleEl = document.getElementById("brandTitle");
+      const subEl = document.getElementById("brandSub");
+
       if (counts.size > 0) {
         const top = Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0][0];
-        document.getElementById("brandTitle").textContent = `SanearGIS — ${top}`;
-        document.getElementById("brandContext").textContent = `Bairro identificado: ${top} • Execução e monitoramento sanitário`;
+        if (titleEl) titleEl.textContent = `SanearGIS — ${top}`;
+        if (subEl) subEl.textContent = `Bairro identificado: ${top} • Execução e monitoramento sanitário`;
       } else if (state.lotesFile || state.redeFile) {
         const ref = (state.lotesFile || state.redeFile).replace(/\.(geo)?json$/i, "");
-        document.getElementById("brandTitle").textContent = `SanearGIS — ${ref}`;
-        document.getElementById("brandContext").textContent = `Arquivo carregado: ${ref}`;
+        if (titleEl) titleEl.textContent = `SanearGIS — ${ref}`;
+        if (subEl) subEl.textContent = `Arquivo carregado: ${ref}`;
       } else {
-        document.getElementById("brandTitle").textContent = "SanearGIS";
-        document.getElementById("brandContext").textContent = "Ferramenta neutra de monitoramento e fiscalização • Sem dados embutidos";
+        if (titleEl) titleEl.textContent = "SanearGIS";
+        if (subEl) subEl.textContent = "Ferramenta neutra de monitoramento e fiscalização • Sem dados embutidos";
       }
     }
 
@@ -1396,9 +1357,6 @@
       return { filteredLotes, mappedLotes, filteredRede };
     }
 
-    // =========================================================================
-    // 7. RENDERIZAÇÃO (APRESENTAÇÃO VS. FISCALIZAÇÃO)
-    // =========================================================================
     function render() {
       const { filteredLotes, mappedLotes, filteredRede } = getFiltered();
       const layerObj = ALL_LAYER_ITEMS.find((l) => l.key === state.activeLayer) || ALL_LAYER_ITEMS[0];
@@ -1407,7 +1365,6 @@
       document.getElementById("chartMainTitle").textContent = layerObj.label;
       document.getElementById("legendTitle").textContent = layerObj.key;
 
-      // Banner e Auditoria conforme perfil selecionado
       const isFiscal = state.mode === "fiscal";
       const banner = document.getElementById("modeBanner");
       banner.className = `mode-banner ${isFiscal ? "fiscal" : "presentation"}`;
@@ -1417,7 +1374,6 @@
 
       document.getElementById("auditPanel").classList.toggle("visible", isFiscal);
 
-      // KPIs
       const total = filteredLotes.length;
       const ligados = filteredLotes.filter((l) => String(l.props.SEXTA || "").trim() === "Imóveis ligados já a rede").length;
       const intra = filteredLotes.filter((l) => String(l.props.ACOMPANHAM || "").trim() === "Ligação intradomiciliar executada").length;
@@ -1450,7 +1406,6 @@
         document.getElementById("kpiFourthSub").textContent = "Acompanhamento de campo";
       }
 
-      // Lista de auditoria (Modo Fiscalização)
       if (isFiscal) {
         document.getElementById("auditList").innerHTML = AUDIT_CHECKS.map((chk) => {
           const n = state.lotes.filter((l) => chk.test(l.props)).length;
@@ -1472,7 +1427,6 @@
         });
       }
 
-      // Contagem sincronizada da camada ativa
       const countMap = new Map();
       filteredLotes.forEach((l) => {
         const v = strictVal(l.props, state.activeLayer);
@@ -1482,7 +1436,6 @@
       const colors = new Map();
       pairs.forEach(([k], i) => colors.set(k, getSwatchColor(k, i)));
 
-      // Mapa Lotes
       lotesLayer.clearLayers();
       lotesLayer.addData({
         type: "FeatureCollection",
@@ -1499,7 +1452,6 @@
         };
       });
 
-      // Mapa Rede
       redeLayer.clearLayers();
       if (state.showRede) {
         redeLayer.addData({
@@ -1518,7 +1470,6 @@
         });
       }
 
-      // Legenda sincronizada
       document.getElementById("legendList").innerHTML = pairs.map(([val, qty]) => {
         const sel = state.quickFilterVal === val;
         return `
@@ -1540,7 +1491,6 @@
         });
       });
 
-      // Gráfico Principal Sincronizado
       chartMain.data.labels = pairs.map(([k]) => k);
       chartMain.data.datasets[0].data = pairs.map(([, v]) => v);
       chartMain.data.datasets[0].backgroundColor = pairs.map(([k]) => {
@@ -1549,7 +1499,6 @@
       });
       chartMain.update();
 
-      // Gráfico da Rede
       const rItems = state.includeDivisor ? filteredRede : redeTub;
       const rMap = new Map();
       rItems.forEach((t) => {
@@ -1562,7 +1511,6 @@
       chartRede.data.datasets[0].backgroundColor = rSorted.map(([k]) => redeColor(k));
       chartRede.update();
 
-      // Tabela
       renderDrawerTable(mappedLotes);
     }
 
@@ -1601,14 +1549,10 @@
       }
     }
 
-    // =========================================================================
-    // 8. EXPORTAÇÃO CSV GRATUITA & CONTROLES
-    // =========================================================================
     function exportCsv() {
       const { mappedLotes } = getFiltered();
       if (!mappedLotes.length) return alert("Não há lotes filtrados para exportar.");
       const cols = ["SEXTA", "ACOMPANHAM", "POS_PEND", "ENDERECO", "IMOVEL", "SUB_BACIA", "SETOR", "DESNIVEL", "DRENAGEM_C", "OBSERVACAO"];
-      const esc = (v) => `"${String(fmtField("", v) === "—" ? "" : v).replace(/"/g, '""')}"`;
       const lines = [
         cols.join(";"),
         ...mappedLotes.map((l) => cols.map((c) => {
